@@ -116,7 +116,7 @@ function openJump(){
         <div><span class="ic">🪵</span>きりかぶ・いし ❤️−1</div>
         <div><span class="ic">🐝</span>ハチ ❤️−1</div>
       </div>
-      <p class="muted">1日1回のチャレンジ！❤️がなくなるか${JUMP_SEC}びょうでおわり<br>とった数がふたりのおさいふに入るよ（さいだい${JUMP_MAX}こ）</p>
+      <p class="muted">1日1回 ・ ${JUMP_SEC}びょう ・ さいだい${AC}${JUMP_MAX}こ</p>
       <button class="btn block" data-a="jumpStart">スタート</button>
     </div></div>
   </div>`;

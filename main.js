@@ -89,9 +89,8 @@ function listHtml(arr){
 
 function viewList(){
   const arr = filtered();
-  const whos = [["all", "すべて"], ["both", "ふたり♡"], ["mine", "わたしの♡"], ["new", "まだ見てない"]].filter(w => isPaired() || w[0] !== "both");
+  const whos = [["all", "だれの♡でも"], ["both", "ふたりとも♡"], ["mine", "わたしの♡"], ["new", "まだ見てない"]].filter(w => isPaired() || w[0] !== "both");
   return `${odSeg()}
-  <div class="seg who">${whos.map(([id, n]) => `<button class="${S.who === id ? "on" : ""}" data-a="who" data-v="${id}">${n}</button>`).join("")}</div>
   <div class="search">${IC.search}<input class="in" id="q" placeholder="名前・エリア・メモでさがす" value="${esc(S.q)}"></div>
   <div class="chips">
     <button class="chip ${S.kind === "all" ? "on" : ""}" data-a="kind" data-v="all">すべて</button>
@@ -102,7 +101,8 @@ function viewList(){
     ${CATS.map(c => `<button class="chip ${S.cat === c.id ? "on" : ""}" data-a="cat" data-v="${c.id}">${c.e} ${c.n}</button>`).join("")}
   </div>` : ""}
   <div class="bar"><span class="count" id="cnt">${arr.length}件</span>
-    <select data-a="sort"><option value="new" ${S.sort === "new" ? "selected" : ""}>新しい順</option><option value="love" ${S.sort === "love" ? "selected" : ""}>♡が多い順</option><option value="old" ${S.sort === "old" ? "selected" : ""}>古い順</option></select>
+    <span class="sels"><select data-a="whoSel" aria-label="しぼりこみ">${whos.map(([id, n]) => `<option value="${id}" ${S.who === id ? "selected" : ""}>${n}</option>`).join("")}</select>
+    <select data-a="sort" aria-label="ならびかえ"><option value="new" ${S.sort === "new" ? "selected" : ""}>新しい順</option><option value="love" ${S.sort === "love" ? "selected" : ""}>♡が多い順</option><option value="old" ${S.sort === "old" ? "selected" : ""}>古い順</option></select></span>
   </div>
   <div id="plist">${listHtml(arr)}</div>`;
 }

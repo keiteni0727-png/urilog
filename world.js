@@ -129,8 +129,8 @@ function roomEditBind(){
 function uriWant(){
   const u = uriState();
   if (u.mood === "sleep") return null;
-  if (!u.fedMe) return { e: "🍠", a: "feedGo" };
   if (lettersIn().length) return { e: "💌", a: "letterGet" };
+  if (!u.fedMe) return { e: "🍠", a: "feedGo" };
   if (dOn("toy") && TOYS.some(t => toyOwned(t.id)) && !playedToday(me())) return { e: "🧸", a: "toysOpen" };
   if (dOn("snack") && !snkToday(me())) return { e: "🍰", a: "snackOpen" };
   return null;
@@ -179,12 +179,12 @@ function viewRoomEdit(u){
 /* おせわ：ごはん（毎日）・おやつ・あそぶ（日替わり） */
 function openOsewa(){
   const u = uriState();
-  const row = (e, n, sub, ok, act, off) => `<button class="drow ${ok ? "ok" : ""} ${off ? "off" : ""}" ${act}><span class="de">${e}</span><div class="t"><b>${n}</b><small>${sub}</small></div>${ok ? `<span class="dck">✓</span>` : `<span class="go">›</span>`}</button>`;
+  const row = (e, n, sub, ok, act, off) => `<button class="drow ${ok ? "ok" : ""} ${off ? "off" : ""}" ${act}><span class="de">${e}</span><div class="t"><b>${n}</b><small>${sub}</small></div>${ok ? `<span class="dck">✓</span>` : off ? `<span class="offp">おやすみ</span>` : `<span class="go">›</span>`}</button>`;
   openSheetK("osewa", `<h3>🍠 おせわ<button class="x" data-a="close">×</button></h3>
     <div class="card daily" style="box-shadow:none;padding:0 4px">
     ${row("🍠", "ごはん", u.fedMe ? "きょうはあげたよ" : "まいにち ・ せいちょう+3", u.fedMe, u.fedMe ? "" : `data-a="feedGo"`)}
-    ${row("🍰", "おやつ", dOn("snack") ? (snkToday(me()) ? "きょうはあげたよ" : "きょうのお楽しみ") : dailyOffSub("snack"), !!snkToday(me()), `data-a="snackOpen"`, !dOn("snack") && !snkToday(me()))}
-    ${row("🧸", "あそぶ", dOn("toy") ? (playedToday(me()) ? "きょうはあそんだよ" : toyTileSub()) : dailyOffSub("toy"), playedToday(me()), `data-a="toysOpen"`, !dOn("toy"))}
+    ${row("🍰", "おやつ", dOn("snack") ? (snkToday(me()) ? "きょうはあげたよ" : "きょうのお楽しみ") : `次は ${dailyNext("snack")}`, !!snkToday(me()), `data-a="snackOpen"`, !dOn("snack") && !snkToday(me()))}
+    ${row("🧸", "あそぶ", dOn("toy") ? (playedToday(me()) ? "きょうはあそんだよ" : toyTileSub()) : `次は ${dailyNext("toy")}`, playedToday(me()), `data-a="toysOpen"`, !dOn("toy"))}
     </div>`);
 }
 /* ごはん：シートを閉じて、部屋でごはんの演出 */

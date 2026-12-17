@@ -293,5 +293,6 @@ document.addEventListener("submit", async ev => {
 });
 document.addEventListener("change", ev => {
   if (ev.target.matches("select[data-a=sort]")) { S.sort = ev.target.value; render(); }
+  if (ev.target.matches("select[data-a=whoSel]")) { S.who = ev.target.value; render(); }
 });
 

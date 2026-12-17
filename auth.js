@@ -268,7 +268,6 @@ function openRoom(roomId, fresh){
     S.letters = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.at || 0) - (a.at || 0));
     if (gotRoom && gotPlaces && !uriBusy && !document.activeElement?.closest?.(".qaform")) render();
     if (document.getElementById("lhist")) document.getElementById("lhist").innerHTML = letterHistHtml();
-    setTimeout(() => letterDeliver(), 700);
   }, needRules));
   S.subs.push(onSnapshot(collection(db, "rooms", roomId, "tickets"), snap => {
     S.tickets = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.at || 0) - (a.at || 0));

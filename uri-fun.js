@@ -557,8 +557,8 @@ function openGame(){
         <div><span class="ic">🐝</span>ハチ ストップ</div>
         <div><span class="ic">🔥</span>10コンボ 2倍</div>
       </div>
-      <p class="ugitems">アイテム：🧲すいよせ ⏰+3びょう 🛡ハチよけ<br>ラスト10秒は得点1.5倍！</p>
-      <p class="muted">1日1回のチャレンジ！（スタートしたら、とちゅうでやめても1回）<br>とった数がふたりのおさいふに入るよ（さいだい${GAME_REWARD_MAX}こ）</p>
+      <p class="ugitems">アイテム 🧲すいよせ ⏰+3びょう 🛡ハチよけ</p>
+      <p class="muted">1日1回 ・ さいだい${AC}${GAME_REWARD_MAX}こ</p>
       <button class="btn block" data-a="gameStart">スタート</button>
     </div></div>
   </div>`;
