@@ -134,8 +134,8 @@ function futariBadge(){
   const pu = partnerUid(); let n = lettersIn().length;
   if (pu && qaAns(today(), pu) && !qaAns(today(), me())) n++;
   if (S.tickets.length) n += tkGave().filter(t => t.status === "used").length + tkGot().filter(t => t.status === "new" && (t.at || 0) > tkSeenAt()).length;
-  if (pu) n += QSETS.filter(x => qDone(x.id, pu) && !qDone(x.id, me())).length;
-  if (sqWaiting()) n++;
+  if (pu && dOn("aisho")) n += QSETS.filter(x => qDone(x.id, pu) && !qDone(x.id, me())).length;
+  if (dOn("uq") && sqWaiting()) n++;
   return n;
 }
 /* いちばん近い記念日（付き合った日の100日ごと・周年・登録した記念日） */
@@ -196,12 +196,12 @@ function viewFutari(){
     <div class="lbl2">まいにち</div>
     ${dOn("qa") ? qaHtml() : `<div class="card qoff"><span>💭 今日の質問はおやすみ ・ 次は${dailyNext("qa")}</span><button class="linkbtn" data-a="qaHist">これまでの質問 ›</button></div>`}
     <div class="tiles">${tile("🎋", "#fdecea", "おみくじ", omiOpened(me()) ? `きょうは <b class="omt">${o.total}</b>` : dOn("omi") ? "きょうのお楽しみ" : dailyOffSub("omi"), `data-a="omikuji"`, "", !dOn("omi") && !omiOpened(me()))}
-      ${tile("🧩", "var(--mint-l)", "クイズ", qzTileSub(), `data-a="qz"`, sqWaiting() ? "!" : (uqMine(me()) ? "" : ""))}</div>
+      ${tile("🧩", "var(--mint-l)", "クイズ", qzTileSub(), `data-a="qz"`, dOn("uq") && sqWaiting() ? "!" : "", !dOn("uq") && !uqMine(me()))}</div>
     <div class="lbl2">きもちを伝える</div>
-    <div class="tiles">${tile("💌", "var(--pink-l)", "おてがみ", nIn ? `${nIn}通とどいてる` : lastOut ? (lastOut.read ? "さいごのは読んでくれたよ" : "とどけ中…") : `${esc(uriName())}が届けてくれるよ`, `data-a="letterHub"`, nIn)}
-      ${tile("🎟", "var(--butter-l)", "お願いチケット", tkN ? `使えるのが${tkN}枚` : "贈ってみよう", `data-a="tickets" data-v="got"`, tkB)}</div>
+    <div class="tiles">${tile("💌", "var(--pink-l)", "おてがみ", nIn ? `${nIn}通とどいてる` : !dOn("letter") ? dailyOffSub("letter") : lastOut ? (lastOut.read ? "さいごのは読んでくれたよ" : "とどけ中…") : `${esc(uriName())}が届けてくれるよ`, `data-a="letterHub"`, nIn, !nIn && !dOn("letter"))}
+      ${tile("🎟", "var(--butter-l)", "お願いチケット", tkN ? `使えるのが${tkN}枚` : dOn("ticket") ? "きょうのお楽しみ" : dailyOffSub("ticket"), `data-a="tickets" data-v="got"`, tkB, !tkN && !tkB && !dOn("ticket"))}</div>
     <div class="lbl2">あそぶ・しる</div>
-    <div class="tiles">${tile("💯", "var(--lav-l)", "相性テスト", qW ? `${esc(pName())}が${qW}つ答えたよ` : `${qD} / ${QSETS.length} クリア`, `data-a="quiz"`, qW)}
+    <div class="tiles">${tile("💯", "var(--lav-l)", "相性テスト", !dOn("aisho") ? dailyOffSub("aisho") : qW ? `${esc(pName())}が${qW}つ答えたよ` : `${qD} / ${QSETS.length} クリア`, `data-a="quiz"`, dOn("aisho") ? qW : "", !dOn("aisho"))}
       ${tile("💝", "var(--peach-l)", "記念日", `${nAnniv}件 ・ 追加・編集`, `data-a="annivs"`)}</div>`;
 }
 

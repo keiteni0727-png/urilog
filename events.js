@@ -62,7 +62,7 @@ document.addEventListener("click", async ev => {
     case "rmPlace": roomPlace(id); break;
     case "omikuji": if (omiOpened(me()) || dailyGate("omi")) openOmikuji(); break;
     case "uriWear": uriWear(id); break;
-    case "letterNew": openLetterNew(); break;
+    case "letterNew": if (dailyGate("letter")) openLetterNew(); break;
     case "letterGet": letterDeliver(true); break;
     case "letterRead": letterRead(id); break;
     case "letterDone": closeSheet(); setTimeout(() => letterDeliver(), 400); break;
@@ -87,7 +87,7 @@ document.addEventListener("click", async ev => {
     case "cardView": openCards(el.dataset.v); break;
     case "snackOpen": if (snkToday(me()) || dailyGate("snack")) openSnack(); break;
     case "snackBuy": snackBuy(id); break;
-    case "gachaOpen": openGacha(); break;
+    case "gachaOpen": if (dailyGate("gacha")) openGacha(); break;
     case "gTier": if (!gBusy) { S.gTier = +el.dataset.v; openGacha(); } break;
     case "gachaSpin": gachaSpin(); break;
     case "gameStart": gameStart(); break;
@@ -97,7 +97,7 @@ document.addEventListener("click", async ev => {
     case "itemDel": { const d = S.dates.find(x => x.id === id); const it = d && (d.items || [])[+el.dataset.v]; if (!it || !await askConfirm("持ち物を消しますか？", `「${esc(it.tx || "")}」をしおりから消します。`)) break; saveShiori(id, { items: (d.items || []).filter((_, i) => i !== +el.dataset.v) }); break; }
     case "tickets": openTickets(el.dataset.v); break;
     case "tkTab": openTickets(el.dataset.v); break;
-    case "tkNew": openTicketNew(); break;
+    case "tkNew": if (dailyGate("ticket")) openTicketNew(); break;
     case "tkUse": pendingTk = id; confirmSheet("このチケットを使う？", "使うと、" + esc(pName()) + "のホームにお知らせが出ます。", "使う！", "tkUseOk", false); break;
     case "tkUseOk":
       try { await updateDoc(doc(db, "rooms", S.roomId, "tickets", pendingTk), { status: "used", usedAt: Date.now() }); toast("チケットを使いました🎟"); openTickets("got"); }
@@ -204,8 +204,8 @@ document.addEventListener("click", async ev => {
       document.getElementById("view").innerHTML = viewCal(); break;
     }
     case "caltoday": S.calY = null; S.calSel = today(); document.getElementById("view").innerHTML = viewCal(); break;
-    case "quiz": openQuiz(); break;
-    case "qz": openQz(); break;
+    case "quiz": if (dailyGate("aisho")) { dailyMark("aisho"); openQuiz(); } break;
+    case "qz": if (uqMine(me()) || dailyGate("uq")) openQz(); break;
     case "qzHub": openQz({ v: "hub" }); break;
     case "uqPick": uqPick(+el.dataset.v); break;
     case "sqEdit": sqEditStart(); break;

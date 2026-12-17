@@ -774,7 +774,7 @@ function viewUri(){
   <div class="tiles">
     ${tile("🎒", "var(--mint-l)", "おつかい", otsuTileSub(), `data-a="otsuOpen"`, otsuBadge(), otsuOffNow())}
     ${tile("🍰", "var(--peach-l)", "おやつやさん", snkToday(me()) ? `きょうは${snackOf(snkToday(me())).e}をあげたよ` : dOn("snack") ? "きょうのお楽しみ" : dailyOffSub("snack"), `data-a="snackOpen"`, "", !snkToday(me()) && !dOn("snack"))}
-    ${tile("💊", "#fbeef6", "どんぐりガチャ", `ノーマル・レア・超レア ・ ${gachaHave()} / ${gachaPool().length}`, `data-a="gachaOpen"`)}
+    ${tile("💊", "#fbeef6", "どんぐりガチャ", dOn("gacha") ? `きょうのお楽しみ ・ ${gachaHave()} / ${gachaPool().length}` : dailyOffSub("gacha"), `data-a="gachaOpen"`, "", !dOn("gacha"))}
     ${tile("💌", "var(--butter-l)", "えはがき", `${cardsHave()} / ${OTSU_SPOTS.length} まい あつめた`, `data-a="cardsOpen"`)}
   </div>`;
 }

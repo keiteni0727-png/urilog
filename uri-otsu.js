@@ -269,6 +269,7 @@ async function gachaSpin(){
   try {
     await setDoc(petRef(), { acorns: increment(d), gachaN: increment(1), ...(dup ? {} : { [key]: { [x.it.id]: true } }) }, { merge: true });
     S.pet = { ...(S.pet || {}), acorns: bal + d, ...(dup ? {} : { [key]: { ...(S.pet?.[key] || {}), [x.it.id]: true } }) };
+    dailyMark("gacha");
   } catch (e) { gBusy = false; toast("まわせませんでした（" + (e.code || e.message) + "）"); return; }
   if (!document.getElementById("gmach")) openGacha();
   document.getElementById("gmach")?.classList.add("spin");

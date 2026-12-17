@@ -2,30 +2,44 @@
 /* ウリログ：きょうのお楽しみ（日替わり）
    ファイルの分け方：core.js（共通の道具・状態）→ 各機能 → events.js（ボタン）→ boot.js（Firebase につないで起動）
    どのファイルの関数・変数も、ほかのファイルからそのまま使える（ふつうの <script> で順に読み込む）
-   ・ごはんは毎日。ほかの「1日1回」の遊びは、日付とルームで決まる3つだけがその日にできる（ふたりとも同じ）
-   ・出ない日の遊びは「おやすみ」（開けない）。おつかい中・かえってきたおつかいは受け取れる
+   ・ごはんは毎日。ほかの遊びはジャンルに分けて、日付とルームで決まる3つのジャンルから1つずつ（ふたりとも同じ・同じジャンルは1日1つまで）
+   ・出ない日の遊びは「おやすみ」（開けない）。相手からとどいたもの（おてがみ・チケット）と、おつかい中・かえってきたおつかいは受け取れる
+   ・おでかけ・きせかえ・おへや・アルバム・えはがき・記念日はいつでも開ける
    ・3つぜんぶやると、ひとりずつ どんぐり +DAILY_AC・せいちょう +DAILY_XP（pet.dly） */
 const DAILY_N = 3, DAILY_AC = 10, DAILY_XP = 5;
+const DGENRE = { kimochi: "きもち", quiz: "クイズ", uranai: "うんだめし", game: "ゲーム", osewa: "おせわ" };
+/* 開いた・まわしたなど、ほかに記録がないものの「きょうやった」（pet.dmk[uid][id] = 日付） */
+const dMarked = (u, id) => S.pet?.dmk?.[u]?.[id] === today();
+function dailyMark(id){
+  if (dMarked(me(), id)) return;
+  S.pet = { ...(S.pet || {}), dmk: { ...(S.pet?.dmk || {}), [me()]: { ...(S.pet?.dmk?.[me()] || {}), [id]: today() } } };
+  setDoc(petRef(), { dmk: { [me()]: { [id]: today() } } }, { merge: true }).catch(() => {});
+}
+const sentToday = (list, u) => (list || []).some(x => x.from === u && x.at && localDay(x.at) === today());
 const DAILY = [
-  { id:"qa",    e:"💭", n:"今日の質問",     done: u => !!qaAns(today(), u) },
-  { id:"omi",   e:"🎋", n:"おみくじ",       done: u => omiOpened(u) },
-  { id:"uq",    e:"🧩", n:"うりぼークイズ", done: u => !!uqMine(u) },
-  { id:"toy",   e:"🧸", n:"あそぶ",         done: u => playedToday(u) },
-  { id:"game",  e:"🌰", n:"どんぐり拾い",   done: u => gameInfo(u).plays > 0 },
-  { id:"jump",  e:"🦘", n:"うりぼージャンプ", done: u => jumpInfo(u).plays > 0 },
-  { id:"otsu",  e:"🎒", n:"おつかい",       done: u => otsuOf(u)?.day === today() },
-  { id:"snack", e:"🍰", n:"おやつ",         done: u => !!snkToday(u) }
+  { id:"qa",     g:"kimochi", e:"💭", n:"今日の質問",     done: u => !!qaAns(today(), u) },
+  { id:"letter", g:"kimochi", e:"💌", n:"おてがみを書く", done: u => sentToday(S.letters, u) },
+  { id:"ticket", g:"kimochi", e:"🎟", n:"チケットを贈る", done: u => sentToday(S.tickets, u) },
+  { id:"uq",     g:"quiz",    e:"🧩", n:"うりぼークイズ", done: u => !!uqMine(u) },
+  { id:"aisho",  g:"quiz",    e:"💯", n:"相性テスト",     done: u => dMarked(u, "aisho") },
+  { id:"omi",    g:"uranai",  e:"🎋", n:"おみくじ",       done: u => omiOpened(u) },
+  { id:"gacha",  g:"uranai",  e:"💊", n:"どんぐりガチャ", done: u => dMarked(u, "gacha") },
+  { id:"game",   g:"game",    e:"🌰", n:"どんぐり拾い",   done: u => gameInfo(u).plays > 0 },
+  { id:"jump",   g:"game",    e:"🦘", n:"うりぼージャンプ", done: u => jumpInfo(u).plays > 0 },
+  { id:"toy",    g:"osewa",   e:"🧸", n:"あそぶ",         done: u => playedToday(u) },
+  { id:"snack",  g:"osewa",   e:"🍰", n:"おやつ",         done: u => !!snkToday(u) },
+  { id:"otsu",   g:"osewa",   e:"🎒", n:"おつかい",       done: u => otsuOf(u)?.day === today() }
 ];
 const dailyOf = id => DAILY.find(x => x.id === id);
 const dailyMemo = {};
-/* その日の3つ（並びは DAILY の順） */
+/* その日の3つ：ジャンルを3つえらんで、それぞれから1つ（並びは DAILY の順） */
 function dailyPicks(day){
   day = day || today();
   const k = (S.roomId || "") + ":" + day;
   if (dailyMemo[k]) return dailyMemo[k];
-  const R = omiRand(k + ":daily"), a = DAILY.map(x => x.id);
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  const pick = a.slice(0, DAILY_N);
+  const R = omiRand(k + ":daily2"), gs = Object.keys(DGENRE);
+  for (let i = gs.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [gs[i], gs[j]] = [gs[j], gs[i]]; }
+  const pick = gs.slice(0, DAILY_N).map(g => { const a = DAILY.filter(x => x.g === g); return a[Math.floor(R() * a.length)].id; });
   return (dailyMemo[k] = DAILY.map(x => x.id).filter(id => pick.includes(id)));
 }
 const dOn = id => dailyPicks().includes(id);
@@ -50,7 +64,7 @@ function dailyHtml(){
   return `<div class="card daily">
     <h2>🌱 きょうのお楽しみ<span class="dn">${n} / ${DAILY_N}</span></h2>
     ${row("🍠", "ごはん", "まいにち", u.fedMe, `data-a="tab" data-v="uri"`)}
-    ${pk.map(id => { const x = dailyOf(id), ok = x.done(me()); return row(x.e, x.n, dailySub(id), ok, `data-a="dailyGo" data-v="${id}"`); }).join("")}
+    ${pk.map(id => { const x = dailyOf(id), ok = x.done(me()); return row(x.e, x.n, `${DGENRE[x.g]} ・ ${dailySub(id)}`, ok, `data-a="dailyGo" data-v="${id}"`); }).join("")}
     <div class="dfoot ${all ? "on" : ""}">${all ? `🎉 きょうはぜんぶできた！ ${AC}+${DAILY_AC}・せいちょう+${DAILY_XP}` : `3つぜんぶで ${AC}+${DAILY_AC}・せいちょう+${DAILY_XP}`}</div>
   </div>`;
 }
@@ -63,7 +77,8 @@ function dailySub(id){
 }
 function dailyGo(id){
   if (id === "qa") { document.querySelector(".qday")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-  ({ omi: openOmikuji, uq: () => openQz(), toy: openToys, game: openGame, jump: openJump, otsu: openOtsu, snack: openSnack })[id]?.();
+  ({ omi: openOmikuji, uq: () => openQz(), toy: openToys, game: openGame, jump: openJump, otsu: openOtsu, snack: openSnack,
+     letter: openLetterNew, ticket: openTicketNew, aisho: () => { dailyMark("aisho"); openQuiz(); }, gacha: openGacha })[id]?.();
 }
 /* 3つぜんぶやったら、ごほうび（ひとりずつ・1日1回） */
 let dailyBusy = false;
