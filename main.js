@@ -7,6 +7,7 @@ function render(){
   if (!S.room) return;
   const qta = document.querySelector(".qaform textarea"), qkeep = qta ? { v: qta.value, f: document.activeElement === qta } : null;
   renderMain();
+  if (S.tab === "uri" && S.rEdit) roomEditBind();
   uriCheckEvolve();
   otsuCheck();
   dailyCheck();

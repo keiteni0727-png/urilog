@@ -38,19 +38,94 @@ function isoRoomSvg(room){
   const fl = `M${p(T)} L${p(R)} L${p(B)} L${p(L)}Z`;
   const lw = `M${p(L)} L${L[0]} ${L[1] - up} L${T[0]} ${T[1] - up} L${p(T)}Z`;
   const rw = `M${p(T)} L${T[0]} ${T[1] - up} L${R[0]} ${R[1] - up} L${p(R)}Z`;
-  const stand = (x, y, s, inner) => inner ? `<ellipse cx="${x}" cy="${y + 2}" rx="${42 * s}" ry="${9 * s}" fill="#3a2230" opacity=".12"/><g transform="translate(${x} ${y}) scale(${s})" filter="url(#${K}p)">${inner}</g>` : "";
+  const pl = placeNow(), ed = S.tab === "uri" && S.rEdit, sel = ed && S.rSel;
+  const furn = Object.entries(pl).sort(([a, x], [b, y]) => (ritemOf(a).s === "rug" ? -99 : x.i + x.j) - (ritemOf(b).s === "rug" ? -99 : y.i + y.j)).map(([id, c]) => {
+    const [x, y] = cellXY(c.i, c.j), rug = ritemOf(id).s === "rug", f = c.f ? -1 : 1;
+    return `<g class="furn ${sel === id ? "sel" : ""}" data-pid="${id}" transform="translate(${x} ${y})">${rug ? "" : `<ellipse cy="2" rx="33" ry="7" fill="#3a2230" opacity=".12"/>`}<g transform="scale(${(rug ? .62 : .78) * f} ${rug ? .72 : .78})" filter="url(#${K}p)">${rItemSvg(id, K + id)}</g></g>`;
+  }).join("");
+  const grid = ed ? `<g class="grid">${Array.from({ length: GRID_N * GRID_N }, (_, k) => { const i = k % GRID_N, j = Math.floor(k / GRID_N); return `<path data-cell="${i},${j}" d="${cellPath(i, j)}" fill="${sel && pl[sel] && pl[sel].i === i && pl[sel].j === j ? "rgba(244,163,184,.45)" : "rgba(255,255,255,.01)"}" stroke="rgba(226,128,156,.45)" stroke-width="1" stroke-dasharray="3 3"/>`; }).join("")}</g>` : "";
   return `<svg class="isosvg" viewBox="0 0 360 300" aria-hidden="true">
     <defs>${rWallDef(room.wall, K)}${rFloorDef(room.floor, K)}${uPuffy(K + "p")}</defs>
     <path d="${lw}" fill="url(#${K}wp)"/><path d="${rw}" fill="url(#${K}wp)"/><path d="${rw}" fill="#3a2230" opacity=".06"/>
     <path d="${fl}" fill="url(#${K}fp)"/><path d="${fl}" fill="#fff" opacity=".12"/>
     <path d="M${L[0]} ${L[1] - 8} L${T[0]} ${T[1] - 8} L${R[0]} ${R[1] - 8}" fill="none" stroke="#fff" stroke-width="7" opacity=".9"/>
     <g filter="url(#${K}p)">${room.win ? onLeftWall(98, 112, .78, it("win")) : ""}${room.deco ? onRightWall(264, 100, .78, it("deco")) : ""}</g>
-    ${room.rug ? `<g transform="translate(184 222) scale(.78 .9)" filter="url(#${K}p)">${it("rug")}</g>` : ""}
-    ${stand(92, 222, .78, it("fl"))}${stand(292, 208, .78, it("fr"))}
+    ${grid}${furn}
     <path d="${lw}" fill="none" stroke="#5d4650" stroke-width="3" stroke-linejoin="round"/><path d="${rw}" fill="none" stroke="#5d4650" stroke-width="3" stroke-linejoin="round"/>
     <path d="M${p(L)} L${p(B)} L${p(R)}" fill="none" stroke="#5d4650" stroke-width="5" stroke-linejoin="round"/>
   </svg>`;
 }
+/* ---------- ゆかの家具は 6×6 のマスの好きなところに（pet.place：id → {i, j, f}。f は左右の向き） ---------- */
+const GRID_N = 6, FREE_S = ["fl", "fr", "rug"];
+const isFreeItem = it => !!it && FREE_S.includes(it.s);
+const gU = [(ISO.R[0] - ISO.T[0]) / GRID_N, (ISO.R[1] - ISO.T[1]) / GRID_N], gV = [(ISO.L[0] - ISO.T[0]) / GRID_N, (ISO.L[1] - ISO.T[1]) / GRID_N];
+const gPt = (a, b) => [ISO.T[0] + a * gU[0] + b * gV[0], ISO.T[1] + a * gU[1] + b * gV[1]];
+const cellXY = (i, j) => gPt(i + .5, j + .5);
+const cellPath = (i, j) => [gPt(i, j), gPt(i + 1, j), gPt(i + 1, j + 1), gPt(i, j + 1)].map((p, k) => (k ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("") + "Z";
+/* 画面の点（svg の座標）からマスへ */
+function xyCell(x, y){
+  const dx = x - ISO.T[0], dy = y - ISO.T[1], det = gU[0] * gV[1] - gU[1] * gV[0];
+  const a = (dx * gV[1] - dy * gV[0]) / det, b = (gU[0] * dy - gU[1] * dx) / det;
+  return { i: Math.max(0, Math.min(GRID_N - 1, Math.floor(a))), j: Math.max(0, Math.min(GRID_N - 1, Math.floor(b))) };
+}
+/* 前の版の置き方（ゆか左・ゆか右・ラグ）から始める */
+const PLACE_OLD = { fl: { i: 1, j: 4 }, fr: { i: 4, j: 0 }, rug: { i: 3, j: 3 } };
+function placeNow(){
+  const r = {};
+  if (S.pet?.place) Object.entries(S.pet.place).forEach(([id, c]) => { const it = ritemOf(id); if (c && isFreeItem(it) && rOwned(it)) r[id] = { i: c.i | 0, j: c.j | 0, f: c.f ? 1 : 0 }; });
+  else { const room = roomNow(); FREE_S.forEach(s => { if (room[s]) r[room[s]] = { ...PLACE_OLD[s], f: 0 }; }); }
+  return r;
+}
+/* あいているマス（まんなかに近い順） */
+function freeCell(pl, skipRug){
+  const used = new Set(Object.entries(pl).filter(([id]) => !skipRug || ritemOf(id).s !== "rug").map(([, c]) => c.i + "," + c.j)), m = (GRID_N - 1) / 2, cells = [];
+  for (let i = 0; i < GRID_N; i++) for (let j = 0; j < GRID_N; j++) cells.push({ i, j, d: Math.abs(i - m) + Math.abs(j - m) });
+  const c = cells.sort((a, b) => a.d - b.d).find(c => !used.has(c.i + "," + c.j)) || { i: 2, j: 2 };
+  return { i: c.i, j: c.j };
+}
+/* うりぼーが立つところ（家具のないマス。ラグの上はOK）：.room の中の % */
+function uriSpot(){
+  const c = freeCell(placeNow(), true), [x, y] = cellXY(c.i, c.j);
+  return `left:${(x / 360 * 100 - 15).toFixed(1)}%;top:${(y / 300 * 100 - 33).toFixed(1)}%`;
+}
+/* 保存：はじめて動かしたときは、いまの置き方をまるごと書く */
+async function placeSave(id, c){
+  const first = !S.pet?.place, pl = placeNow();
+  if (c) pl[id] = c; else delete pl[id];
+  S.pet = { ...(S.pet || {}), place: pl };
+  render();
+  try { await setDoc(petRef(), { place: first ? pl : { [id]: c || deleteField() } }, { merge: true }); }
+  catch (e) { toast("保存できませんでした（" + (e.code || e.message) + "）"); }
+}
+const placeToggle = id => { const pl = placeNow(); return placeSave(id, pl[id] ? null : { ...freeCell(pl), f: 0 }); };
+function roomEdit(on){ S.rEdit = on; S.rSel = null; closeSheet(); S.tab = "uri"; render(); }
+function placeFlip(){ const pl = placeNow(), c = pl[S.rSel]; if (c) placeSave(S.rSel, { ...c, f: c.f ? 0 : 1 }); }
+function placePut(){ const id = S.rSel; S.rSel = null; if (id) placeSave(id, null); }
+/* もようがえ中：家具をつかんで動かす・選んでマスを押す */
+function roomEditBind(){
+  const svg = document.querySelector(".room.edit .isosvg"); if (!svg) return;
+  let drag = null;
+  const pt = e => { const m = svg.getScreenCTM().inverse(); return { x: m.a * e.clientX + m.c * e.clientY + m.e, y: m.b * e.clientX + m.d * e.clientY + m.f }; };
+  svg.addEventListener("pointerdown", e => {
+    const g = e.target.closest("[data-pid]");
+    if (g) { S.rSel = g.dataset.pid; drag = { id: g.dataset.pid, g, moved: false }; svg.setPointerCapture(e.pointerId); svg.querySelectorAll(".furn.sel").forEach(x => x.classList.remove("sel")); g.classList.add("sel"); e.preventDefault(); return; }
+    const cell = e.target.closest("[data-cell]");
+    if (cell && S.rSel) { const [i, j] = cell.dataset.cell.split(",").map(Number), c = placeNow()[S.rSel]; if (c) placeSave(S.rSel, { ...c, i, j }); }
+    else if (S.rSel) { S.rSel = null; render(); }
+  });
+  svg.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const p = pt(e), c = xyCell(p.x, p.y), [x, y] = cellXY(c.i, c.j);
+    drag.c = c; drag.moved = true; drag.g.setAttribute("transform", `translate(${x} ${y})`);
+  });
+  const end = () => {
+    if (!drag) return; const d = drag; drag = null;
+    const c = placeNow()[d.id];
+    if (d.moved && d.c && c && (d.c.i !== c.i || d.c.j !== c.j)) placeSave(d.id, { ...c, i: d.c.i, j: d.c.j }); else render();
+  };
+  svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+}
+
 /* うりぼーがいまほしいもの（吹き出し。押すとそのおせわ） */
 function uriWant(){
   const u = uriState();
@@ -69,11 +144,12 @@ function viewOuchi(){
   const pct = u.next ? Math.min(100, Math.round((u.xp - u.cur) / (u.next - u.cur) * 100)) : 100;
   const pk = dailyPicks(), dn = pk.filter(id => dailyOf(id).done(me())).length;
   const say = S.uriSay || (u.mood === "sleep" ? "すやすや…" : uriSpecial() ? uriSeason().line : u.mood === "sad" ? "さみしかったぷぎ…" : "");
+  if (S.rEdit) return viewRoomEdit(u);
   return `<div class="scene ouchi">${wTop()}
     <div class="wname"><button data-a="uriName">${esc(uriName())} ✎</button><span>${esc(ust()[u.st][1])}</span></div>
     ${nb ? `<div class="wlt">${rbtn("📣", "おしらせ", `data-a="notices"`, `<i class="cnt">${nb}</i>`)}</div>` : ""}
     <div class="room" id="ustage">${isoRoomSvg()}
-      <div class="uri s${u.st} ${u.mood === "sleep" ? "sleep" : "idle"}" id="uri" data-a="uriTap">${uriSvg(u.st, u.mood, uw())}</div>
+      <div class="uri s${u.st} ${u.mood === "sleep" ? "sleep" : "idle"}" id="uri" data-a="uriTap" style="${uriSpot()}">${uriSvg(u.st, u.mood, uw())}</div>
       <div class="ububble" id="ububble" ${say ? "" : "hidden"}>${esc(say)}</div>
       ${want ? `<button class="uwant" data-a="${want.a}">${want.e}</button>` : ""}
     </div>
@@ -86,7 +162,24 @@ function viewOuchi(){
       <button class="rbtn" data-a="dailyOpen"><span class="c">📋${dn < DAILY_N ? `<i class="dot"></i>` : ""}</span><b>お楽しみ</b><small>${dn} / ${DAILY_N}</small></button>
       ${rbtn("📖", "きろく帳", `data-a="kiroku"`)}
     </div>
-    <div class="wbig"><button class="big" data-a="osewa"><span>🍠</span>おせわ</button><button class="big" data-a="wardrobeHave"><span>🎀</span>きせかえ</button><button class="big wd" data-a="roomOpen"><span>🛏️</span>もようがえ</button></div>
+    <div class="wbig"><button class="big" data-a="osewa"><span>🍠</span>おせわ</button><button class="big" data-a="wardrobeHave"><span>🎀</span>きせかえ</button><button class="big wd" data-a="roomEdit"><span>🛏️</span>もようがえ</button></div>
+  </div>`;
+}
+/* もようがえ中のおうち */
+function viewRoomEdit(u){
+  const pl = placeNow(), sel = S.rSel && pl[S.rSel] ? ritemOf(S.rSel) : null;
+  const away = RITEMS.filter(it => isFreeItem(it) && rOwned(it) && !pl[it.id]);
+  return `<div class="scene ouchi editing">${wTop()}
+    <div class="wname"><span class="etag">🛏️ もようがえちゅう</span></div>
+    <div class="room edit" id="ustage">${isoRoomSvg()}
+      <div class="uri s${u.st} idle" id="uri" style="${uriSpot()}">${uriSvg(u.st, "happy", uw())}</div>
+    </div>
+    <div class="epanel">
+      ${sel ? `<div class="erow"><b>${sel.e} ${esc(sel.n)}</b><button class="btn ghost sm" data-a="placeFlip">↔ むき</button><button class="btn ghost sm" data-a="placePut">しまう</button></div>`
+        : `<p class="muted ehint">家具をおさえて、うごかしたいマスへ</p>`}
+      ${away.length ? `<div class="lbl2">しまってある家具（おすとおく）</div><div class="eaway">${away.map(it => `<button class="witem ritem" data-a="placeAdd" data-id="${it.id}"><div class="rth">${roomThumb(it)}</div><b>${esc(it.n)}</b></button>`).join("")}</div>` : ""}
+      <div class="erow"><button class="btn ghost" data-a="roomOpen">かべ・ゆか</button><button class="btn" data-a="roomEditDone">できた</button></div>
+    </div>
   </div>`;
 }
 /* おせわ：ごはん（毎日）・おやつ・あそぶ（日替わり） */

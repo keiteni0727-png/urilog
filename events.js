@@ -34,7 +34,7 @@ document.addEventListener("click", async ev => {
       let v = el.dataset.v; if (v === "od") v = S.odLast || "cal";
       if (OD_TABS.includes(v)) S.odLast = v;
       if (v === "memo" && S.tab !== "memo") S.notesPrev = notesSeenAt();
-      S.tab = v; S.noteEdit = null; render(); window.scrollTo(0, 0); break;
+      S.tab = v; S.noteEdit = null; S.rEdit = false; render(); window.scrollTo(0, 0); break;
     }
     case "wardrobeHave": S.wTab = "have"; openWardrobe(); break;
     case "roomOpen": S.wTab = "room"; openWardrobe(); break;
@@ -98,6 +98,11 @@ document.addEventListener("click", async ev => {
     case "feedGo": feedGo(); break;
     case "wardrobeShop": S.wTab = "shop"; openWardrobe(); break;
     case "moriFind": moriFind(); break;
+    case "roomEdit": roomEdit(true); break;
+    case "roomEditDone": roomEdit(false); break;
+    case "placeFlip": placeFlip(); break;
+    case "placePut": placePut(); break;
+    case "placeAdd": { const pl = placeNow(); S.rSel = id; placeSave(id, { ...freeCell(pl), f: 0 }); break; }
     case "moriDeco": openMoriDeco(); break;
     case "moriPut": moriPut(id); break;
     case "moriBuy": moriBuy(id); break;

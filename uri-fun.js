@@ -173,9 +173,8 @@ function openWardrobe(tab){
 }
 /* ---------- うりぼーのおへや ---------- */
 // s:置き場所 p:どんぐり（0は最初から持っている）m:買える月 b:サムネイルの範囲（部品の座標）
-const RSLOTS = { wall:"かべがみ", floor:"ゆか", win:"まど", deco:"かべかざり", fl:"ゆか（ひだり）", fr:"ゆか（みぎ）", rug:"ラグ" };
+const RSLOTS = { wall:"かべがみ", floor:"ゆか", win:"まど", deco:"かべかざり", fl:"おおきいかぐ", fr:"ちいさいかぐ", rug:"ラグ" };
 const RDEF = { wall: "w_pink", floor: "f_wood", win: "win_basic" };
-const RPOS = { win: [250, 58], deco: [70, 56], fl: [62, 175], fr: [282, 173], rug: [160, 187] };
 function rSky(){
   const h = new Date().getHours();
   if (h >= 5 && h < 10) return { a: "#bfe3f7", b: "#fde2d4", sun: "#ffd27a", night: false };
@@ -389,28 +388,6 @@ function rItemSvg(id, K){
   }
   return "";
 }
-/* 部屋ぜんぶ（うりぼーのうしろに置く） */
-function roomSvg(room){
-  room = room || roomNow();
-  const K = "r" + (roomSvg.n = (roomSvg.n || 0) + 1);
-  const at = (slot, inner) => { const p = RPOS[slot]; return inner ? `<g transform="translate(${p[0]} ${p[1]})">${inner}</g>` : ""; };
-  const it = s => room[s] ? rItemSvg(room[s], K + s) : "";
-  return `<svg class="uroomsvg" viewBox="-200 0 720 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs>${rWallDef(room.wall, K)}${rFloorDef(room.floor, K)}
-      <linearGradient id="${K}ws" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#3a2230" stop-opacity=".12"/></linearGradient>
-      <linearGradient id="${K}fs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2230" stop-opacity=".22"/><stop offset=".5" stop-color="#3a2230" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>
-      <radialGradient id="${K}lt" cx=".42" cy=".1" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-      <radialGradient id="${K}vg" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#3a2230" stop-opacity="0"/><stop offset="1" stop-color="#3a2230" stop-opacity=".18"/></radialGradient>
-      ${uPuffy(K + "p")}</defs>
-    <rect x="-200" y="0" width="720" height="143" fill="url(#${K}wp)"/><rect x="-200" y="0" width="720" height="143" fill="url(#${K}ws)"/>
-    <rect x="-200" y="142" width="720" height="58" fill="url(#${K}fp)"/><rect x="-200" y="142" width="720" height="58" fill="url(#${K}fs)"/>
-    <rect x="-200" y="135" width="720" height="8" fill="#fff" filter="url(#${K}p)"/>
-    <g filter="url(#${K}p)">${at("win", it("win"))}${at("deco", it("deco"))}</g>
-    ${room.rug ? `<g filter="url(#${K}p)">${at("rug", it("rug"))}</g>` : ""}
-    ${["fl", "fr"].map(s => room[s] ? `<ellipse cx="${RPOS[s][0]}" cy="${RPOS[s][1] + 1}" rx="${s === "fl" ? 54 : 26}" ry="5" fill="#3a2230" opacity=".14"/><g filter="url(#${K}p)">${at(s, it(s))}</g>` : "").join("")}
-    <rect x="-200" y="0" width="720" height="200" fill="url(#${K}lt)"/><rect x="-200" y="0" width="720" height="200" fill="url(#${K}vg)"/>
-  </svg>`;
-}
 /* おみせ用の小さな見本 */
 function roomThumb(it){
   const K = "rt" + (roomThumb.n = (roomThumb.n || 0) + 1);
@@ -430,17 +407,17 @@ function openRoomShop(){
   const rank = it => rOwned(it) ? 0 : it.o ? 3 : it.g ? 4 : it.dx ? 2 : 1;
   const list = RITEMS.filter(it => (sl === "all" || it.s === sl) && (rOwned(it) || !it.m || it.m.includes(mon))).sort((a, b) => rank(a) - rank(b));
   const cell = it => {
-    const on = room[it.s] === it.id, own = rOwned(it);
+    const on = isFreeItem(it) ? !!placeNow()[it.id] : room[it.s] === it.id, own = rOwned(it);
     if (!own && (it.o || it.g)) return `<button class="witem ritem lock" disabled><div class="rth">${roomThumb(it)}</div><b>${esc(it.n)}</b><small>${it.o ? "おつかいで見つかるかも" : `${GACHAS[it.g - 1].n}ガチャで出るよ`}</small></button>`;
     const foot = own ? (on ? "おいてる ✓" : RSLOTS[it.s]) : `${AC}${it.p}${it.m ? " ・ 期間限定" : it.dx ? " ・ ごうか" : ""}`;
     return `<button class="witem ritem ${on ? "on" : ""} ${!own && bal < it.p ? "poor" : ""} ${!own && it.dx ? "dx" : ""}" data-a="${own ? "rmPlace" : "rmBuy"}" data-id="${it.id}"><div class="rth">${roomThumb(it)}</div><b>${esc(it.n)}</b><small>${foot}</small></button>`;
   };
   openSheetK("ward", `<h3>🎀 きせかえ・おみせ<button class="x" data-a="close">×</button></h3>
-  <div class="rprev"><div class="uroom">${roomSvg(room)}</div><div class="uri s${u.st}">${uriSvg(u.st, "happy", uw())}</div><div class="wbal">${AC} ${bal}こ</div></div>
+  <div class="rprev"><div class="uroom">${isoRoomSvg(room)}</div><div class="wbal">${AC} ${bal}こ</div></div>
   ${wardrobeSeg("room")}
   <div class="chips">${[["all", "すべて"], ...Object.entries(RSLOTS)].map(([k, n]) => `<button class="chip ${sl === k ? "on" : ""}" data-a="rmSlot" data-v="${k}">${n}</button>`).join("")}</div>
   <div class="wgrid">${list.map(cell).join("")}</div>
-  <p class="muted" style="text-align:center;font-size:12px">持っているものはタップでおく・かたづける（同じ場所には1つまで）。まどの外は、いまの時間の空になるよ</p>`);
+  <p class="muted" style="text-align:center;font-size:12px">持っているものはタップでおく・しまう。ゆかの家具はいくつでもおけて、おうちの「もようがえ」で好きなマスへうごかせるよ</p>`);
 }
 function wardrobeSeg(t){
   return `<div class="seg"><button class="${t === "have" ? "on" : ""}" data-a="wTab" data-v="have">もちもの ${UITEMS.filter(owned).length}</button><button class="${t === "shop" ? "on" : ""}" data-a="wTab" data-v="shop">おみせ</button><button class="${t === "room" ? "on" : ""}" data-a="wTab" data-v="room">🏠 おへや</button></div>`;
@@ -449,8 +426,10 @@ async function roomBuy(id){
   const it = ritemOf(id), bal = S.pet?.acorns || 0; if (!it || rOwned(it)) return;
   if (bal < it.p) { toast(`どんぐりがあと${it.p - bal}こ足りないよ`); return; }
   try {
-    await setDoc(petRef(), { acorns: increment(-it.p), ritems: { [id]: true }, room: { [it.s]: id } }, { merge: true });
-    S.pet = { ...(S.pet || {}), acorns: bal - it.p, ritems: { ...(S.pet?.ritems || {}), [id]: true }, room: { ...(S.pet?.room || {}), [it.s]: id } };
+    const free = isFreeItem(it);
+    await setDoc(petRef(), { acorns: increment(-it.p), ritems: { [id]: true }, ...(free ? {} : { room: { [it.s]: id } }) }, { merge: true });
+    S.pet = { ...(S.pet || {}), acorns: bal - it.p, ritems: { ...(S.pet?.ritems || {}), [id]: true }, ...(free ? {} : { room: { ...(S.pet?.room || {}), [it.s]: id } }) };
+    if (free) await placeToggle(id);
     openRoomShop(); render();
     toast(`${it.e} ${it.n}をおへやにおいたよ！`);
     setTimeout(() => uriSay(`${it.n}、すてきぷぎ♪`), 100);
@@ -458,6 +437,7 @@ async function roomBuy(id){
 }
 async function roomPlace(id){
   const it = ritemOf(id); if (!it || !rOwned(it)) return;
+  if (isFreeItem(it)) { await placeToggle(id); openRoomShop(); return; }
   const cur = roomNow()[it.s], must = it.s in RDEF;
   if (cur === id && must) return; // かべがみ・ゆか・まどは、はずせない（ほかのを選ぶ）
   const val = cur === id ? null : id;
