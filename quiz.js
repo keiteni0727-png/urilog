@@ -414,7 +414,7 @@ function renderQuiz(){
 }
 function quizListHtml(){
   const pu = partnerUid();
-  return `<p class="muted" style="margin-top:-6px">1問ごとに「自分の答え」と「${esc(pName())}がえらびそうな答え」を選びます。ふたりとも終わると、<b>相性◯%</b>と<b>当てっこの点数</b>が出ます。答えは、ふたりとも終わるまで見えません。</p>
+  return `<p class="muted" style="margin-top:-6px;font-size:12px">自分の答えと、${esc(pName())}がえらびそうな答えを選ぶよ</p>
   ${QSETS.map(s => {
     const mine = qDone(s.id, me()), his = qDone(s.id, pu);
     const st = mine && his ? `<span class="tag">結果が出たよ♡</span>` : mine ? `<span class="tag gray">${esc(pName())}を待っています</span>` : his ? `<span class="tag lav">${esc(pName())}は回答ずみ！</span>` : `<span class="tag gray">${s.q.length}問</span>`;

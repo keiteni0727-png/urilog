@@ -10,19 +10,18 @@ const isWorld = () => WORLD_TABS.includes(S.tab);
 /* ---------- 下のメニュー（くさはら） ---------- */
 function navHtml(){
   const od = S.tab === "memo" ? 0 : notesNew().length, fb = S.needRules ? 0 : futariBadge(), nb = noticeCount();
-  const hb = ["game", "jump", "otsu", "omi", "uq"].some(id => dOn(id) && !dailyOf(id).done(me()));
   const tabs = [
     ["uri", "🏠", "おうち", nb || !uriState().fedMe, S.tab === "uri"],
-    ["mori", "🌳", "もり", moriFindLeft(), S.tab === "mori"],
-    ["hiroba", "🪧", "ひろば", hb, S.tab === "hiroba"],
+    ["mori", "🌳", "もり", 0, S.tab === "mori"],
+    ["hiroba", "🪧", "ひろば", 0, S.tab === "hiroba"],
     ["od", "📍", "おでかけ", od, isOd()],
     ["futari", "💞", "ふたり", fb, S.tab === "futari"],
-    ["shop", "🎪", "ショップ", gFreeLeft(), S.tab === "shop"]
+    ["shop", "🎪", "ショップ", 0, S.tab === "shop"]
   ];
   return `<nav class="gnav"><div class="in">${tabs.map(([id, e, n, b, on]) => `<button class="${on ? "on" : ""}" data-a="tab" data-v="${id}"><span class="ic">${e}</span><b>${n}</b>${b ? `<i class="dot"></i>` : ""}</button>`).join("")}</div></nav>`;
 }
 /* 上の札（どんぐり・設定） */
-const wTop = () => `<div class="wtop"><div class="wpill">${AC}<b>${S.pet?.acorns || 0}</b></div><button class="wmenu" data-a="settings" aria-label="設定">≡</button></div>`;
+const wTop = () => `<div class="wtop"><div class="wpill">${AC}<b>${S.pet?.acorns || 0}</b></div><button class="wmenu" data-a="settings" aria-label="設定">⚙︎</button></div>`;
 const rbtn = (ic, n, act, extra) => `<button class="rbtn" ${act}><span class="c">${ic}${extra || ""}</span><b>${n}</b></button>`;
 
 /* ---------- おうち：ななめ上から見た部屋 ---------- */
@@ -130,7 +129,7 @@ function roomEditBind(){
 function uriWant(){
   const u = uriState();
   if (u.mood === "sleep") return null;
-  if (!u.fedMe) return { e: "🍠", a: "osewa" };
+  if (!u.fedMe) return { e: "🍠", a: "feedGo" };
   if (lettersIn().length) return { e: "💌", a: "letterGet" };
   if (dOn("toy") && TOYS.some(t => toyOwned(t.id)) && !playedToday(me())) return { e: "🧸", a: "toysOpen" };
   if (dOn("snack") && !snkToday(me())) return { e: "🍰", a: "snackOpen" };
@@ -153,13 +152,10 @@ function viewOuchi(){
       <div class="ububble" id="ububble" ${say ? "" : "hidden"}>${esc(say)}</div>
       ${want ? `<button class="uwant" data-a="${want.a}">${want.e}</button>` : ""}
     </div>
-    ${pu ? `<div class="wfed">${[me(), pu].map(id => `<span>🍠 ${esc(nameOf(id))} ${S.pet?.feeds?.[id]?.last === today() ? "✅" : "…"}</span>`).join("")}${coopNow().streak ? `<span>🤝 れんぞく${coopNow().streak}日</span>` : ""}</div>` : ""}
-    <div class="wside l">
-      <button class="rbtn" data-a="albumOpen"><span class="c">🏅<i class="cnt lv">${u.st + 1}</i></span><b>ランク</b><small class="bar"><i style="width:${pct}%"></i></small></button>
-      ${rbtn("🤲", "ふれあう", `data-a="uriTap"`)}
-    </div>
-    <div class="wside r">
-      <button class="rbtn" data-a="dailyOpen"><span class="c">📋${dn < DAILY_N ? `<i class="dot"></i>` : ""}</span><b>お楽しみ</b><small>${dn} / ${DAILY_N}</small></button>
+    ${pu ? `<div class="wfed">${[me(), pu].map(id => { const ok = S.pet?.feeds?.[id]?.last === today(); return `<span class="${ok ? "ok" : ""}">🍠 ${esc(nameOf(id))} ${ok ? "あげた" : "まだ"}</span>`; }).join("")}${coopNow().streak ? `<span>🤝 れんぞく${coopNow().streak}日</span>` : ""}</div>` : ""}
+    <div class="wrow">
+      <button class="rbtn" data-a="albumOpen"><span class="c">🏅</span><b>ランク ${u.st + 1}</b><small class="bar"><i style="width:${pct}%"></i></small></button>
+      <button class="rbtn" data-a="dailyOpen"><span class="c">📋</span><b>お楽しみ</b><small class="${dn >= DAILY_N ? "ok" : ""}">${dn >= DAILY_N ? "✓ できた" : `${dn} / ${DAILY_N}`}</small></button>
       ${rbtn("📖", "きろく帳", `data-a="kiroku"`)}
     </div>
     <div class="wbig"><button class="big" data-a="osewa"><span>🍠</span>おせわ</button><button class="big" data-a="wardrobeHave"><span>🎀</span>きせかえ</button><button class="big wd" data-a="roomEdit"><span>🛏️</span>もようがえ</button></div>
@@ -171,14 +167,12 @@ function viewRoomEdit(u){
   const away = RITEMS.filter(it => isFreeItem(it) && rOwned(it) && !pl[it.id]);
   return `<div class="scene ouchi editing">${wTop()}
     <div class="wname"><span class="etag">🛏️ もようがえちゅう</span></div>
-    <div class="room edit" id="ustage">${isoRoomSvg()}
-      <div class="uri s${u.st} idle" id="uri" style="${uriSpot()}">${uriSvg(u.st, "happy", uw())}</div>
-    </div>
+    <div class="room edit" id="ustage">${isoRoomSvg()}</div>
     <div class="epanel">
       ${sel ? `<div class="erow"><b>${sel.e} ${esc(sel.n)}</b><button class="btn ghost sm" data-a="placeFlip">↔ むき</button><button class="btn ghost sm" data-a="placePut">しまう</button></div>`
         : `<p class="muted ehint">家具をおさえて、うごかしたいマスへ</p>`}
       ${away.length ? `<div class="lbl2">しまってある家具（おすとおく）</div><div class="eaway">${away.map(it => `<button class="witem ritem" data-a="placeAdd" data-id="${it.id}"><div class="rth">${roomThumb(it)}</div><b>${esc(it.n)}</b></button>`).join("")}</div>` : ""}
-      <div class="erow"><button class="btn ghost" data-a="roomOpen">かべ・ゆか</button><button class="btn" data-a="roomEditDone">できた</button></div>
+      <div class="erow"><button class="btn ghost" data-a="roomOpen">🛋️ かぐやさん</button><button class="btn" data-a="roomEditDone">できた</button></div>
     </div>
   </div>`;
 }
@@ -195,7 +189,7 @@ function openOsewa(){
 }
 /* ごはん：シートを閉じて、部屋でごはんの演出 */
 function feedGo(){ closeSheet(); S.tab = "uri"; render(); const b = document.createElement("button"); setTimeout(() => uriFeed(b), 60); }
-function openDaily(){ openSheetK("daily", `<h3>📋 きょうのお楽しみ<button class="x" data-a="close">×</button></h3>${dailyHtml()}`); }
+function openDaily(){ openSheetK("daily", `<h3>📋 きょうのお楽しみ<button class="x" data-a="close">×</button></h3>${dailyHtml(true)}`); }
 function openNotices(){ openSheetK("notice", `<h3>📣 おしらせ<button class="x" data-a="close">×</button></h3>${noticeHtml() || `<p class="muted">おしらせはないよ</p>`}`); }
 /* きろく帳：アルバム・えはがき・ガチャ・おてがみ・今日の質問 */
 function openKiroku(){
@@ -232,15 +226,18 @@ function spotInfo(s){
   if (s.id === "omi" && done) return { on: true, t: `きょうは ${omikuji(today()).total}` };
   if (done) return { on: true, t: "✓ きょうはできた" };
   if (!dOn(s.id)) return { on: false, t: `次は ${dailyNext(s.id)}` };
-  return { on: true, t: "きょうのお楽しみ", hot: true };
+  return { on: true, t: "", hot: true };
 }
 function viewHiroba(){
-  return `<div class="scene hiroba">${wTop()}<div class="htl">うりぼーの森のひろば</div>
-    ${SPOTS.map(s => { const i = spotInfo(s); return `<div class="spot ${i.on ? "" : "off"}">
+  const all = SPOTS.map(s => ({ s, i: spotInfo(s) })), on = all.filter(x => x.i.on), off = all.filter(x => !x.i.on);
+  return `<div class="scene hiroba">${wTop()}<div class="htl">きょうあいているところ</div>
+    ${on.map(({ s, i }) => `<div class="spot">
       <div class="rib" style="background:${s.c}">${s.n}</div>
       <div class="pic" style="background:${s.bg}" data-a="${s.act}"><span>${s.e}</span></div>
-      <div class="sgo"><span class="tag2">${i.t}</span><button class="gob ${i.hot ? "hot" : ""}" data-a="${s.act}">${i.on ? "行く！" : "おやすみ"}</button></div>
-    </div>`; }).join("")}</div>`;
+      <div class="sgo">${i.t ? `<span class="tag2">${i.t}</span>` : ""}<button class="gob ${i.hot ? "hot" : ""}" data-a="${s.act}">行く！</button></div>
+    </div>`).join("")}
+    ${off.length ? `<div class="hoff"><div class="lbl2">きょうはおやすみ</div>${off.map(({ s, i }) => `<button class="hrow" data-a="${s.act}"><span class="e" style="background:${s.bg}">${s.e}</span><b>${s.n}</b><small>${i.t}</small></button>`).join("")}</div>` : ""}
+  </div>`;
 }
 
 /* ---------- ショップ：ガチャの台とお店 ---------- */
@@ -248,13 +245,13 @@ const gFreeLeft = () => !S.needRules && S.pet && S.pet?.gfree?.[me()] !== today(
 function viewShop(){
   const bal = S.pet?.acorns || 0, on = dOn("gacha");
   const mach = (i, free) => { const g = GACHAS[i], p = gachaPool(i + 1);
-    return `<div class="mach ${!free && !on ? "off" : ""}"><div class="h">${free ? "1日1回 むりょうガチャ" : `${g.n}ガチャ`}<small>${free ? (gFreeLeft() ? "きょうはまだ引けるよ" : "またあした") : `${gachaHave(i + 1)} / ${p.length} あつめた`}</small></div>
+    return `<div class="mach"><div class="h">${free ? "1日1回 むりょうガチャ" : `${g.n}ガチャ`}<small>${free ? (gFreeLeft() ? "きょうはまだ引けるよ" : "またあした") : `${gachaHave(i + 1)} / ${p.length} あつめた`}</small></div>
       <div class="b"><div class="gm">${gachaMachine(i + 1).replace('id="gmach"', "")}</div><div class="r"><div class="lst">${free ? "ノーマルの中からひとつ" : esc(p.slice(0, 2).map(x => x.it.n).join("・")) + " など"}</div>
       ${free ? `<button class="pull free" data-a="gachaFree" ${gFreeLeft() ? "" : "disabled"}>ひく<em>むりょう</em></button>`
-        : `<button class="pull" data-a="gachaTier" data-v="${i + 1}">${on ? "ひく" : "おやすみ"}<em>${on ? `${AC}${g.p}` : `次は ${dailyNext("gacha")}`}</em></button>`}</div></div></div>`; };
+        : `<button class="pull" data-a="gachaTier" data-v="${i + 1}">ひく<em>${AC}${g.p}</em></button>`}</div></div></div>`; };
   const shop = (e, n, sub, act) => `<button class="srow" ${act}><span>${e}</span><b>${n}</b><small>${sub}</small></button>`;
   return `<div class="scene shop"><div class="awn"></div>${wTop()}<div class="sign">${AC} どんぐりガチャ</div>
-    ${mach(0, true)}${mach(0)}${mach(1)}${mach(2)}
+    ${mach(0, true)}${on ? mach(0) + mach(1) + mach(2) : `<div class="moff">ほかのガチャは おやすみ<small>次は ${dailyNext("gacha")}</small></div>`}
     <div class="sign sm">🏪 おみせ</div>
     <div class="shops">
       ${shop("🎀", "きせかえやさん", "ふく・アクセサリー", `data-a="wardrobeShop"`)}

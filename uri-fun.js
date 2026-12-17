@@ -164,7 +164,7 @@ function openWardrobe(tab){
   const body = t === "have"
     ? (have.length ? have.map(it => cell(it, w[it.s] === it.id ? "つけてる ✓" : USLOTS[it.s], "uriWear", w[it.s] === it.id ? "on" : "")).join("") : `<p class="muted" style="grid-column:1/-1;text-align:center">まだ持ってないよ。おみせで買ってみよう</p>`)
     : (shop.length ? shop.map(it => it.v ? cell(it, `おでかけ${it.v}か所でもらえる（いま${vc}）`, "", "lock") : it.o || it.g ? cell(it, it.o ? "おつかいで見つかるかも" : `${GACHAS[it.g - 1].n}ガチャで出るよ`, "", "lock") : cell(it, `${AC}${it.p}${it.m ? " ・ 期間限定" : it.dx ? " ・ ごうか" : ""}`, "uriBuy", `${bal < it.p ? "poor" : ""} ${it.dx ? "dx" : ""}`)).join("") : `<p class="muted" style="grid-column:1/-1;text-align:center">ぜんぶ手に入れたよ！</p>`);
-  openSheetK("ward", `<h3>🎀 きせかえ・おみせ<button class="x" data-a="close">×</button></h3>
+  openSheetK("ward", `<h3>🎀 きせかえ<button class="x" data-a="close">×</button></h3>
   <div class="wprev"><div class="uri s${u.st}">${uriSvg(u.st, "happy", w)}</div><div class="wbal">${AC} ${bal}こ<small>ふたりのおさいふ</small></div></div>
   ${wardrobeSeg(t)}
   <div class="chips">${[["all", "すべて"], ...Object.entries(USLOTS)].map(([k, n]) => `<button class="chip ${sl === k ? "on" : ""}" data-a="wSlot" data-v="${k}">${n}</button>`).join("")}</div>
@@ -412,15 +412,14 @@ function openRoomShop(){
     const foot = own ? (on ? "おいてる ✓" : RSLOTS[it.s]) : `${AC}${it.p}${it.m ? " ・ 期間限定" : it.dx ? " ・ ごうか" : ""}`;
     return `<button class="witem ritem ${on ? "on" : ""} ${!own && bal < it.p ? "poor" : ""} ${!own && it.dx ? "dx" : ""}" data-a="${own ? "rmPlace" : "rmBuy"}" data-id="${it.id}"><div class="rth">${roomThumb(it)}</div><b>${esc(it.n)}</b><small>${foot}</small></button>`;
   };
-  openSheetK("ward", `<h3>🎀 きせかえ・おみせ<button class="x" data-a="close">×</button></h3>
+  openSheetK("ward", `<h3>🛋️ かぐやさん<button class="x" data-a="close">×</button></h3>
   <div class="rprev"><div class="uroom">${isoRoomSvg(room)}</div><div class="wbal">${AC} ${bal}こ</div></div>
-  ${wardrobeSeg("room")}
   <div class="chips">${[["all", "すべて"], ...Object.entries(RSLOTS)].map(([k, n]) => `<button class="chip ${sl === k ? "on" : ""}" data-a="rmSlot" data-v="${k}">${n}</button>`).join("")}</div>
   <div class="wgrid">${list.map(cell).join("")}</div>
-  <p class="muted" style="text-align:center;font-size:12px">持っているものはタップでおく・しまう。ゆかの家具はいくつでもおけて、おうちの「もようがえ」で好きなマスへうごかせるよ</p>`);
+  <p class="muted" style="text-align:center;font-size:12px">タップでおく・しまう。家具はおうちの「もようがえ」でうごかせるよ</p>`);
 }
 function wardrobeSeg(t){
-  return `<div class="seg"><button class="${t === "have" ? "on" : ""}" data-a="wTab" data-v="have">もちもの ${UITEMS.filter(owned).length}</button><button class="${t === "shop" ? "on" : ""}" data-a="wTab" data-v="shop">おみせ</button><button class="${t === "room" ? "on" : ""}" data-a="wTab" data-v="room">🏠 おへや</button></div>`;
+  return `<div class="seg"><button class="${t === "have" ? "on" : ""}" data-a="wTab" data-v="have">もちもの ${UITEMS.filter(owned).length}</button><button class="${t === "shop" ? "on" : ""}" data-a="wTab" data-v="shop">おみせ</button></div>`;
 }
 async function roomBuy(id){
   const it = ritemOf(id), bal = S.pet?.acorns || 0; if (!it || rOwned(it)) return;

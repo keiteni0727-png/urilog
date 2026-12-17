@@ -37,7 +37,7 @@ document.addEventListener("click", async ev => {
       S.tab = v; S.noteEdit = null; S.rEdit = false; render(); window.scrollTo(0, 0); break;
     }
     case "wardrobeHave": S.wTab = "have"; openWardrobe(); break;
-    case "roomOpen": S.wTab = "room"; openWardrobe(); break;
+    case "roomOpen": openRoomShop(); break;
     case "albumOpen": openSheet(`<h3>📖 成長アルバム<button class="x" data-a="close">×</button></h3>${albumHtml()}`); break;
     case "letterHub": openSheet(`<h3>💌 おてがみ<button class="x" data-a="close">×</button></h3>${letterCardHtml()}`); break;
     case "who": S.who = el.dataset.v; render(); break;

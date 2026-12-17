@@ -188,7 +188,7 @@ function viewFutari(){
   const nAnniv = (since ? 1 : 0) + annivs().length;
   return `${S.extraErr ? "" : statRowHtml()}
     <div class="lbl2">まいにち</div>
-    ${dOn("qa") ? qaHtml() : `<div class="card qoff"><span>💭 今日の質問はおやすみ ・ 次は${dailyNext("qa")}</span><button class="linkbtn" data-a="qaHist">これまでの質問 ›</button></div>`}
+    ${dOn("qa") ? qaHtml() : `<div class="card qoff"><span>💭 質問はおやすみ ・ 次は${dailyNext("qa")}</span><button class="linkbtn" data-a="qaHist">これまで ›</button></div>`}
     <div class="tiles">${tile("🎋", "#fdecea", "おみくじ", omiOpened(me()) ? `きょうは <b class="omt">${o.total}</b>` : dOn("omi") ? "きょうのお楽しみ" : dailyOffSub("omi"), `data-a="omikuji"`, "", !dOn("omi") && !omiOpened(me()))}
       ${tile("🧩", "var(--mint-l)", "クイズ", qzTileSub(), `data-a="qz"`, dOn("uq") && sqWaiting() ? "!" : "", !dOn("uq") && !uqMine(me()))}</div>
     <div class="lbl2">きもちを伝える</div>

@@ -778,7 +778,7 @@ header.hd2 .iconbtn{align-self:center}
 body.inworld{background:#f6efe6}
 body.inworld .wrap{max-width:none;padding:0}
 .scene{position:relative;max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;overflow:hidden;padding:calc(env(safe-area-inset-top) + 64px) 0 calc(var(--navb) + 120px)}
-.ouchi{background:linear-gradient(#bfe6f6 0,#dff2f7 55%,#eaf6e6 100%);display:flex;flex-direction:column}
+.ouchi{background:linear-gradient(#bfe6f6 0,#dff2f7 55%,#eaf6e6 100%);display:flex;flex-direction:column;justify-content:center;padding-bottom:calc(var(--navb) + 100px)}
 .mori{background:#cfe8bc;padding-top:0}
 .hiroba{background:#e9f3d8;overflow:visible}
 .shop{background:#e6f2d6;padding-top:0;overflow:visible}
@@ -795,14 +795,16 @@ body.inworld .wrap{max-width:none;padding:0}
 .rbtn .c{width:58px;height:58px;border-radius:50%;background:#fff;border:3px solid #f1e3d6;box-shadow:0 4px 0 #e4cdb9;display:grid;place-items:center;font-size:26px;position:relative}
 .rbtn b{font-size:12.5px;color:#5d4650;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
 .rbtn small{font-size:11px;font-weight:700;background:#fff;border-radius:99px;padding:0 8px;color:var(--pink-d);border:2px solid var(--pink-l)}
+.rbtn small.ok{color:#4f9a7c;border-color:#bfe5d4}
 .rbtn small.bar{width:56px;height:10px;padding:0;overflow:hidden}
 .rbtn small.bar i{display:block;height:100%;background:linear-gradient(90deg,#bfe5d4,#6fbb9c)}
 .rbtn .dot,.gnav .dot{position:absolute;top:-2px;right:-2px;width:15px;height:15px;border-radius:50%;background:#f6a94a;border:2.5px solid #fff}
 .rbtn .cnt{position:absolute;top:-6px;right:-10px;background:var(--pink-d);color:#fff;font-size:11px;font-style:normal;font-weight:700;border-radius:99px;padding:0 7px;border:2px solid #fff;line-height:18px}
-.rbtn .cnt.lv{background:var(--lav-d)}
 .wlt{position:absolute;left:6px;top:calc(env(safe-area-inset-top) + 56px);z-index:5}
 .wside{position:absolute;bottom:calc(var(--navb) + 204px);z-index:5;display:flex;flex-direction:column;gap:6px}
 .wside.l{left:4px}.wside.r{right:4px}
+.wrow{display:flex;justify-content:center;gap:18px;margin:12px 0 4px;position:relative;z-index:5}
+.ouchi .wbig{position:static;margin-top:14px}
 /* 下の大きいボタン */
 .wbig{position:absolute;left:0;right:0;bottom:calc(var(--navb) + 116px);z-index:5;display:flex;gap:10px;padding:0 14px}
 .wbig .big{flex:1;height:78px;border-radius:22px;background:linear-gradient(#fff3f6,#fde3ea);border:3px solid #fff;box-shadow:0 5px 0 #f0bccb,0 8px 18px rgba(226,128,156,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:var(--pink-d);cursor:pointer}
@@ -817,7 +819,8 @@ body.inworld .wrap{max-width:none;padding:0}
 .uwant:after{content:"";position:absolute;left:14px;bottom:-12px;width:11px;height:11px;border-radius:50%;background:#fffbe9;border:2px solid #fff2b8}
 @keyframes wfl{50%{transform:translateY(-5px)}}
 .wfed{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:4px;position:relative;z-index:5}
-.wfed span{font-size:11.5px;background:rgba(255,255,255,.85);border-radius:99px;padding:2px 10px}
+.wfed span{font-size:12px;background:rgba(255,255,255,.85);border-radius:99px;padding:2px 10px;color:var(--muted)}
+.wfed span.ok{color:#4f9a7c}
 /* もり */
 .mstage{position:relative;height:760px}
 .mstage .morisvg{position:absolute;inset:0;width:100%;height:100%}
@@ -830,19 +833,26 @@ body.inworld .wrap{max-width:none;padding:0}
 .found{position:absolute;right:0;bottom:calc(var(--navb) + 300px);z-index:5;display:flex;align-items:center;gap:8px;background:#fff;border:3px solid #e9d3b4;border-right:0;border-radius:40px 0 0 40px;padding:5px 24px 5px 6px;font-weight:700;font-size:16px;box-shadow:0 3px 0 #b08a63;cursor:pointer}
 .found .c{width:44px;height:44px;border-radius:50%;background:var(--butter);display:grid;place-items:center;font-size:22px;position:relative}
 .found .c:after{content:"!";position:absolute;top:-8px;right:-6px;width:20px;height:20px;border-radius:50%;background:#e2665f;color:#fff;font-size:13px;display:grid;place-items:center;border:2px solid #fff}
-.mori .wbig{padding-right:96px}
-.mori .wside{bottom:calc(var(--navb) + 120px)}
+/* もりは画面より長いので、ボタンは画面の下に固定する */
+.mori .wbig,.mori .wside,.mori .found{position:fixed}
+.mori .wbig{left:max(0px,calc(50% - 260px));right:max(0px,calc(50% - 260px));padding-right:96px;bottom:calc(var(--navb) + 100px)}
+.mori .wside{right:max(4px,calc(50% - 256px));bottom:calc(var(--navb) + 104px)}
+.mori .found{right:max(0px,calc(50% - 260px));bottom:calc(var(--navb) + 196px)}
 /* ひろば */
 .htl{text-align:center;font-weight:700;color:#7a9a5f;margin:0 0 14px}
 .spot{margin:0 auto 24px;width:min(330px,90%);text-align:center}
 .rib{display:inline-block;position:relative;z-index:2;padding:4px 26px;font-weight:700;font-size:16px;color:#fff;border-radius:6px;margin-bottom:-14px}
-.pic{height:140px;border-radius:50% 50% 46% 46%/58% 58% 42% 42%;display:grid;place-items:center;font-size:64px;margin:0 14px;cursor:pointer}
+.pic{height:120px;border-radius:50% 50% 46% 46%/58% 58% 42% 42%;display:grid;place-items:center;font-size:64px;margin:0 14px;cursor:pointer}
 .sgo{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:-6px}
 .tag2{background:#fbf4ea;border:2.5px solid #e9d3b4;border-radius:8px;padding:2px 12px;font-weight:700;font-size:13px;box-shadow:0 2px 0 #b08a63}
 .gob{border:3px solid #fff;background:linear-gradient(#f6a3b6,#e98aa2);color:#fff;font-weight:700;font-size:17px;border-radius:99px;padding:7px 24px;box-shadow:0 4px 0 #d47089;cursor:pointer}
 .gob.hot{animation:mgl 1.6s ease-in-out infinite}
-.spot.off .pic{filter:grayscale(.8) opacity(.55)}
-.spot.off .gob{background:#cfc6cc;box-shadow:0 4px 0 #b3a9b0}
+.hoff{margin:4px 16px 0}
+.hoff .lbl2{text-align:center;color:#8aa27a}
+.hrow{width:100%;display:flex;align-items:center;gap:10px;border:0;background:rgba(255,255,255,.6);border-radius:14px;padding:6px 12px 6px 6px;margin-bottom:6px;cursor:pointer;font:inherit;color:var(--muted);text-align:left}
+.hrow .e{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:20px;filter:grayscale(.7);opacity:.7}
+.hrow b{flex:1;font-size:14px}
+.hrow small{font-size:12px}
 /* ショップ */
 .awn{height:120px;background:repeating-linear-gradient(90deg,#fff 0 46px,#bcd9e6 46px 92px);border-radius:0 0 40px 40px/0 0 22px 22px}
 .sign{position:relative;margin:-56px auto 14px;width:250px;background:#fbf4ea;border:3px solid #e9d3b4;border-radius:12px;text-align:center;padding:8px 0;font-weight:700;font-size:19px;color:#9a7452;box-shadow:0 4px 0 #b08a63}
@@ -855,7 +865,8 @@ body.inworld .wrap{max-width:none;padding:0}
 .mach .gm .gmach{position:absolute;left:0;top:0;transform:scale(.6);transform-origin:0 0}
 .mach .r{flex:1;text-align:center}
 .mach .lst{font-size:12px;color:#8a7360;margin-bottom:6px}
-.mach.off{filter:grayscale(.6);opacity:.7}
+.moff{margin:0 14px 6px;background:rgba(255,255,255,.6);border-radius:14px;padding:10px 14px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.moff small{white-space:nowrap}
 .pull{display:inline-flex;flex-direction:column;align-items:center;border:3px solid #fff;background:linear-gradient(#f6a3b6,#e98aa2);color:#fff;font-weight:700;border-radius:18px;padding:5px 22px;box-shadow:0 4px 0 #d47089;cursor:pointer}
 .pull em{font-style:normal;background:#fff;color:#c4677f;border-radius:99px;padding:0 12px;font-size:13px;margin-top:2px}
 .pull.free{background:linear-gradient(#ffd27a,#f6b544);box-shadow:0 4px 0 #d9952a}

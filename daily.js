@@ -57,13 +57,13 @@ const dailyDone = (uid, day) => S.pet?.dly?.[uid]?.last === (day || today());
 const dailyOffSub = id => `おやすみ ・ 次は${dailyNext(id)}`;
 
 /* ホームの「きょうのお楽しみ」 */
-function dailyHtml(){
+function dailyHtml(inSheet){
   if (S.needRules) return "";
   const u = uriState(), pk = dailyPicks(), n = pk.filter(id => dailyOf(id).done(me())).length, all = dailyDone(me());
   const row = (e, nm, sub, ok, act) => `<div class="drow ${ok ? "ok" : ""}" ${act}><span class="de">${e}</span><div class="t"><b>${nm}</b><small>${sub}</small></div>${ok ? `<span class="dck">✓</span>` : `<span class="go">›</span>`}</div>`;
   return `<div class="card daily">
-    <h2>🌱 きょうのお楽しみ<span class="dn">${n} / ${DAILY_N}</span></h2>
-    ${row("🍠", "ごはん", "まいにち", u.fedMe, `data-a="tab" data-v="uri"`)}
+    ${inSheet ? "" : `<h2>🌱 きょうのお楽しみ<span class="dn">${n} / ${DAILY_N}</span></h2>`}
+    ${row("🍠", "ごはん", "まいにち", u.fedMe, u.fedMe ? "" : `data-a="feedGo"`)}
     ${pk.map(id => { const x = dailyOf(id), ok = x.done(me()); return row(x.e, x.n, `${DGENRE[x.g]} ・ ${dailySub(id)}`, ok, `data-a="dailyGo" data-v="${id}"`); }).join("")}
     <div class="dfoot ${all ? "on" : ""}">${all ? `🎉 きょうはぜんぶできた！ ${AC}+${DAILY_AC}・せいちょう+${DAILY_XP}` : `3つぜんぶで ${AC}+${DAILY_AC}・せいちょう+${DAILY_XP}`}</div>
   </div>`;

@@ -265,7 +265,7 @@ function openDateEdit(id, pre = {}){
   openSheet(`
   <h3>${d ? "デートの予定" : "デートの予定を入れる"} 📅<button class="x" data-a="close">×</button></h3>
   ${d && left <= 0 && p && !p.visited ? `<div class="card" style="background:var(--mint-l);box-shadow:none"><p style="margin:0 0 8px;font-size:13px">${left === 0 ? "今日のデート、楽しんでね♡" : "このデート、どうだった？"}</p><button class="btn mint block sm" data-a="visit" data-id="${p.id}">行った！思い出に残す 📷</button></div>` : ""}
-  ${d ? shioriHtml(d) : `<p class="muted" style="margin:-6px 4px 12px;font-size:12px">予定を入れたあと、もう一度ひらくと📝しおり（当日の流れ・持ち物）を作れます。</p>`}
+  ${d ? shioriHtml(d) : ""}
   ${d ? `<div class="sec" style="margin-top:4px">予定の内容</div>` : ""}
   <form id="df">
     <label class="f"><span>日にち *</span><input class="in" type="date" name="date" required value="${esc(d?.date || pre.date || today())}" style="min-width:0;width:100%"></label>
