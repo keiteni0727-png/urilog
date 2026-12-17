@@ -83,9 +83,9 @@ textarea.in{min-height:76px;resize:vertical}
 .linkbtn{border:0;background:none;color:var(--lav-d);font-size:13px;cursor:pointer;padding:6px;text-decoration:underline}
 
 /* 招待バナー */
-.invite{background:linear-gradient(135deg,#fff0ea,#fde8ee 55%,#f0ebfb);position:relative;overflow:hidden}
-.invite p{margin:2px 0 12px;font-size:13px}
-.invite .deco{position:absolute;right:-8px;top:-10px;font-size:62px;opacity:.25;transform:rotate(12deg)}
+.invbar{width:100%;display:flex;align-items:center;gap:8px;border:0;background:linear-gradient(135deg,#fff0ea,#fde8ee);border-radius:16px;padding:10px 14px;margin-bottom:12px;cursor:pointer;font:inherit;color:inherit;text-align:left}
+.invbar b{flex:1;font-size:14px}
+.invbar small{font-size:12px;color:var(--pink-d);white-space:nowrap}
 
 /* 絞り込み */
 .search{position:relative;margin-bottom:10px}
@@ -775,8 +775,9 @@ body.inworld .wrap{max-width:none;padding:0}
 .wpill .acn{width:16px;height:19px}
 .wmenu{width:44px;height:44px;border-radius:50%;background:#fbf4ea;border:2.5px solid #e9d3b4;box-shadow:0 3px 0 #b08a63;font-size:20px;font-weight:700;color:#7a5c45;cursor:pointer}
 .wname{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 12px);z-index:6;display:flex;align-items:center;gap:6px}
-.wname button{border:0;background:#fff;border-radius:99px;padding:4px 12px;font-weight:700;color:var(--pink-d);box-shadow:var(--shadow);cursor:pointer}
-.wname span{font-size:11px;background:var(--lav-l);color:var(--lav-d);border-radius:99px;padding:2px 8px}
+.wname{max-width:calc(100% - 170px)}
+.wname button{border:0;background:#fff;border-radius:99px;padding:4px 12px;font-weight:700;color:var(--pink-d);box-shadow:var(--shadow);cursor:pointer;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wname span{font-size:11px;background:var(--lav-l);color:var(--lav-d);border-radius:99px;padding:2px 8px;white-space:nowrap;flex:none}
 /* まるいボタン */
 .rbtn{border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;width:78px}
 .rbtn .c{width:58px;height:58px;border-radius:50%;background:#fff;border:3px solid #f1e3d6;box-shadow:0 4px 0 #e4cdb9;display:grid;place-items:center;font-size:26px;position:relative}

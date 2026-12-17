@@ -161,7 +161,7 @@ function viewOuchi(){
       <div class="ububble" id="ububble" ${say ? "" : "hidden"}>${esc(say)}</div>
       ${want ? `<button class="uwant" data-a="${want.a}">${want.e}</button>` : ""}
     </div>
-    ${pu ? `<div class="wfed">${[me(), pu].map(id => { const ok = S.pet?.feeds?.[id]?.last === today(); return `<span class="${ok ? "ok" : ""}">🍠 ${esc(nameOf(id))} ${ok ? "あげた" : "まだ"}</span>`; }).join("")}${coopNow().streak ? `<span>🤝 れんぞく${coopNow().streak}日</span>` : ""}</div>` : ""}
+    ${pu ? `<div class="wfed">${[me(), pu].map(id => { const ok = S.pet?.feeds?.[id]?.last === today(); const nm = nameOf(id); return `<span class="${ok ? "ok" : ""}">🍠 ${esc(nm.length > 6 ? nm.slice(0, 6) + "…" : nm)} ${ok ? "あげた" : "まだ"}</span>`; }).join("")}${coopNow().streak ? `<span>🤝 れんぞく${coopNow().streak}日</span>` : ""}</div>` : ""}
     <div class="wrow">
       <button class="rbtn" data-a="albumOpen"><span class="c">🏅</span><b>ランク ${u.st + 1}</b><small class="bar"><i style="width:${pct}%"></i></small></button>
       <button class="rbtn" data-a="dailyOpen"><span class="c">📋</span><b>お楽しみ</b><small class="${dn >= DAILY_N ? "ok" : ""}">${dn >= DAILY_N ? "✓ できた" : `${dn} / ${DAILY_N}`}</small></button>

@@ -251,9 +251,9 @@ function viewCal(){
   </div>
   <div class="sec">${esc(fmtShort(S.calSel))}${S.calSel === t ? "（今日）" : ""}</div>
   ${selAnn.map(x => `<div class="ditem" ${x.id ? `data-a="annivEdit" data-id="${x.id}"` : `data-a="since"`}><div class="dd" style="background:var(--lav-l);display:grid;place-items:center;font-size:24px;padding:8px 0">${x.e}</div><div class="main"><div class="t">${esc(x.t)}</div><div class="s">${esc(x.s)}</div></div></div>`).join("")}
-  ${selList.length ? selList.map(dateItem).join("") : `<div class="card anniv-empty" style="box-shadow:none"><span class="muted">この日の予定はまだありません</span><button class="btn sub sm" data-a="dateAdd">予定を入れる</button></div>`}
+  ${selList.length ? selList.map(dateItem).join("") + `<div style="text-align:right;margin:-4px 4px 12px"><button class="linkbtn" data-a="dateAdd">＋ この日に予定を入れる</button></div>` : `<div class="card anniv-empty" style="box-shadow:none"><span class="muted">この日の予定はまだありません</span><button class="btn sub sm" data-a="dateAdd">予定を入れる</button></div>`}
   <div class="sec">これからの予定 ・ ${upcoming.length}件</div>
-  ${upcoming.length ? upcoming.map(dateItem).join("") : `<div class="empty" style="padding:20px 16px"><div class="big">📅</div><p>まだ予定がありません</p><p>カレンダーの日にちをタップするか、右下の＋から入れてね</p></div>`}`;
+  ${upcoming.length ? upcoming.map(dateItem).join("") : `<div class="empty" style="padding:20px 16px"><div class="big">📅</div><p>まだ予定がありません</p><p>カレンダーの日にちをえらんで「予定を入れる」</p></div>`}`;
 }
 
 function openDateEdit(id, pre = {}){

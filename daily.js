@@ -6,6 +6,7 @@
    ・出ない日の遊びは「おやすみ」（開けない）。相手からとどいたもの（おてがみ・チケット）と、おつかい中・かえってきたおつかいは受け取れる
    ・おでかけ・きせかえ・おへや・アルバム・えはがき・記念日はいつでも開ける
    ・3つぜんぶやると、ひとりずつ どんぐり +DAILY_AC・せいちょう +DAILY_XP（pet.dly） */
+const DUO = ["letter", "ticket", "aisho"];
 const DAILY_N = 3, DAILY_AC = 10, DAILY_XP = 5;
 const DGENRE = { kimochi: "きもち", quiz: "クイズ", uranai: "うんだめし", game: "ゲーム", osewa: "おせわ" };
 /* 開いた・まわしたなど、ほかに記録がないものの「きょうやった」（pet.dmk[uid][id] = 日付） */
@@ -35,12 +36,13 @@ const dailyMemo = {};
 /* その日の3つ：ジャンルを3つえらんで、それぞれから1つ（並びは DAILY の順） */
 function dailyPicks(day){
   day = day || today();
-  const k = (S.roomId || "") + ":" + day;
-  if (dailyMemo[k]) return dailyMemo[k];
+  // 恋人がまだいないときは、ふたりでするもの（おてがみ・チケット・相性テスト）は出さない
+  const solo = !partnerUid(), k = (S.roomId || "") + ":" + day, mk = k + (solo ? ":solo" : "");
+  if (dailyMemo[mk]) return dailyMemo[mk];
   const R = omiRand(k + ":daily2"), gs = Object.keys(DGENRE);
   for (let i = gs.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [gs[i], gs[j]] = [gs[j], gs[i]]; }
-  const pick = gs.slice(0, DAILY_N).map(g => { const a = DAILY.filter(x => x.g === g); return a[Math.floor(R() * a.length)].id; });
-  return (dailyMemo[k] = DAILY.map(x => x.id).filter(id => pick.includes(id)));
+  const pick = gs.slice(0, DAILY_N).map(g => { const a = DAILY.filter(x => x.g === g && !(solo && DUO.includes(x.id))); return a[Math.floor(R() * a.length)].id; });
+  return (dailyMemo[mk] = DAILY.map(x => x.id).filter(id => pick.includes(id)));
 }
 const dOn = id => dailyPicks().includes(id);
 /* 次にその遊びが出る日（「12/19（土）」） */

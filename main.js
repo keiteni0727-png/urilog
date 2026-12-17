@@ -25,11 +25,10 @@ function renderMain(){
     <div class="ttl"><h1>${title}</h1></div>
     <button class="iconbtn" data-a="settings" aria-label="設定">${IC.gear}</button>
   </header>
-  ${paired ? "" : `<div class="card invite"><span class="deco">💌</span><h2>恋人を招待しよう</h2><p>${S.room.partnerEmail ? `${esc(S.room.partnerEmail)} の登録を待っています。` : "恋人のメールアドレスを登録すると、ふたりで同じリストが使えます。"}</p><button class="btn sm" data-a="invite">${S.room.partnerEmail ? "招待の確認・送り直し" : "恋人のメールアドレスを登録"}</button></div>`}
+  ${paired ? "" : `<button class="invbar" data-a="invite"><span>💌</span><b>${S.room.partnerEmail ? "恋人の登録を待っています" : "恋人を招待しよう"}</b><small>${S.room.partnerEmail ? "確認・送り直し" : "メールアドレスを登録"} ›</small></button>`}
   <div id="view">${view()}</div>`;
   $nav.innerHTML = `
   ${S.tab === "list" ? `<button class="fab" data-a="add" aria-label="候補を追加">${IC.plus}</button>` : ""}
-  ${S.tab === "cal" ? `<button class="fab" data-a="dateAdd" aria-label="予定を追加">${IC.plus}</button>` : ""}
   ${navHtml()}`;
   const q = document.getElementById("q");
   if (q) q.oninput = () => { S.q = q.value; document.getElementById("plist").innerHTML = listHtml(filtered()); document.getElementById("cnt").textContent = filtered().length + "件"; };
