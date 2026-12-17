@@ -85,33 +85,33 @@ async function moriFind(){
 function viewMori(){
   if (S.needRules) return `<div class="card"><p class="muted">うりぼーを使うには、Firebaseのルール更新が必要です</p></div>`;
   const u = uriState(), [gx, gy] = moriFindPos(), say = S.uriSay || "";
-  return `<div class="scene mori">${wTop()}
+  return `<div class="scene mori ${S.mEdit ? "editing" : ""}">${wTop()}${S.mEdit ? `<div class="wname"><span class="etag">🍄 もようがえちゅう</span></div>` : ""}
     <div class="mstage" id="ustage">${moriBgSvg()}${uriDecoHtml()}
       <div class="mwalk"><div class="uri s${Math.min(u.st, 5)} ${u.mood === "sleep" ? "sleep" : "idle"}" id="uri" data-a="uriTap">${uriSvg(u.st, u.mood, uw())}</div></div>
       <div class="ububble" id="ububble" ${say ? "" : "hidden"}>${esc(say)}</div>
       ${moriFindLeft() ? `<button class="gift" data-a="moriFind" style="left:${gx}%;top:${gy}%">🎁</button>` : ""}
     </div>
-    ${moriFindLeft() ? `<button class="found" data-a="moriFind"><span class="c">🔍</span>発見！</button>` : ""}
+    ${S.mEdit ? moriTray() : `${moriFindLeft() ? `<button class="found" data-a="moriFind"><span class="c">🔍</span>発見！</button>` : ""}
     <div class="wside r">${rbtn("📖", "きろく帳", `data-a="kiroku"`)}</div>
-    <div class="wbig"><button class="big" data-a="wardrobeHave"><span>🎀</span>きせかえ</button><button class="big wd" data-a="moriDeco"><span>🍄</span>もようがえ</button></div>
+    <div class="wbig"><button class="big" data-a="wardrobeHave"><span>🎀</span>きせかえ</button><button class="big wd" data-a="moriDeco"><span>🍄</span>もようがえ</button></div>`}
   </div>`;
 }
-/* 外のもようがえ（場所ごとに1つ。買う・置く・はずす） */
-function openMoriDeco(){
-  const m = moriNow(), bal = S.pet?.acorns || 0, mon = new Date().getMonth() + 1, sl = S.mSlot || "all";
-  const list = OITEMS.filter(it => (sl === "all" || it.s === sl) && (oOwned(it) || !it.m || it.m.includes(mon)));
+/* 外のもようがえ：画面の下のトレイで、場所ごとに1つ（買う・置く・はずす） */
+function moriTray(){
+  const m = moriNow(), bal = S.pet?.acorns || 0, mon = new Date().getMonth() + 1, sl = S.mSlot && S.mSlot !== "all" ? S.mSlot : "back";
+  const list = OITEMS.filter(it => it.s === sl && (oOwned(it) || !it.m || it.m.includes(mon))).sort((a, b) => oOwned(b) - oOwned(a));
   const cell = it => { const on = m[it.s] === it.id, own = oOwned(it);
-    return `<button class="witem ${on ? "on" : ""} ${!own && bal < it.p ? "poor" : ""}" data-a="${own ? "moriPut" : "moriBuy"}" data-id="${it.id}"><div class="rth"><svg viewBox="-90 -140 180 170">${oItemSvg(it.id)}</svg></div><b>${esc(it.n)}</b><small>${on ? "おいてる ✓" : own ? MSLOTS[it.s] : `${AC}${it.p}${it.m ? " ・ 期間限定" : ""}`}</small></button>`; };
-  openSheetK("mdeco", `<h3>🍄 もりのもようがえ<button class="x" data-a="close">×</button></h3>
-    <div class="chips">${[["all", "すべて"], ...Object.entries(MSLOTS)].map(([k, n]) => `<button class="chip ${sl === k ? "on" : ""}" data-a="mSlot" data-v="${k}">${n}</button>`).join("")}</div>
-    <p class="muted otp">${AC} ${bal}こ ・ おいているのをもう一度押すと、はずせるよ</p>
-    <div class="wgrid">${list.map(cell).join("")}</div>`);
+    return `<button class="witem ritem ${on ? "on" : ""} ${!own && bal < it.p ? "poor" : ""}" data-a="${own ? "moriPut" : "moriBuy"}" data-id="${it.id}"><div class="rth"><svg viewBox="-90 -140 180 170">${oItemSvg(it.id)}</svg></div><b>${esc(it.n)}</b><small>${on ? "おいてる" : own ? "もってる" : `${AC}${it.p}${it.m ? " 期間限定" : ""}`}</small></button>`; };
+  return `<div class="epanel">
+      <div class="ehd"><div class="chips">${Object.entries(MSLOTS).map(([k, n]) => `<button class="chip ${sl === k ? "on" : ""}" data-a="mSlot" data-v="${k}">${n}</button>`).join("")}</div><button class="btn sm" data-a="moriDecoDone">できた</button></div>
+      <div class="eaway">${list.map(cell).join("")}</div>
+    </div>`;
 }
 async function moriPut(id){
   const it = oitemOf(id); if (!it) return;
   const cur = moriNow()[it.s], v = cur === id ? "" : id;
   S.pet = { ...(S.pet || {}), mori: { ...(S.pet?.mori || {}), [it.s]: v } };
-  openMoriDeco(); render();
+  render();
   try { await setDoc(petRef(), { mori: { [it.s]: v } }, { merge: true }); } catch (e) { toast("おけませんでした（" + (e.code || e.message) + "）"); }
 }
 async function moriBuy(id){
@@ -120,6 +120,6 @@ async function moriBuy(id){
   try {
     await setDoc(petRef(), { acorns: increment(-it.p), oitems: { [id]: true }, mori: { [it.s]: id } }, { merge: true });
     S.pet = { ...(S.pet || {}), acorns: bal - it.p, oitems: { ...(S.pet?.oitems || {}), [id]: true }, mori: { ...(S.pet?.mori || {}), [it.s]: id } };
-    toast(`${it.e} ${it.n}をおいたよ！`); openMoriDeco(); render();
+    toast(`${it.e} ${it.n}をおいたよ！`); render();
   } catch (e) { toast("かえませんでした（" + (e.code || e.message) + "）"); }
 }

@@ -15,13 +15,13 @@ function qOrder(){
 function qOf(day){ const doc0 = S.qa[day]; if (doc0?.q) return doc0.q; const n = dayDiff("2026-01-01", day); const o = qOrder(); return QS[o[((n % o.length) + o.length) % o.length]]; }
 const qaAns = (day, uid) => uid && S.qa[day]?.a?.[uid];
 const rulesNote = what => `<div class="card" style="background:var(--butter-l)"><h2 style="color:#c79a2c">⚙️ ${what}はもう少しで使えます</h2><p class="muted" style="margin:0">Firebaseのルールを更新すると使えるようになります。</p></div>`;
-function qaHtml(){
+function qaHtml(inSheet){
   if (S.needRules) return rulesNote("今日の質問");
   const day = today(), q = qOf(day), pu = partnerUid(), mine = qaAns(day, me()), his = qaAns(day, pu);
   const editing = !mine || S.qaEdit;
   const ansRow = (u, a, lock) => `<div class="ans">${avHtml(u)}<div class="nb"><b>${esc(nameOf(u))}</b>${a ? `<p class="${lock ? "lock" : ""}">${esc(lock ? "ないしょ　ないしょ　ないしょ" : a.t)}</p>` : `<p class="none">まだ答えていないみたい</p>`}</div></div>`;
   return `<div class="card qday ${!mine && his ? "wait" : ""}">
-    <h2>💭 今日の質問</h2>
+    ${inSheet ? "" : `<h2>💭 今日の質問</h2>`}
     <div class="q">${esc(q)}</div>
     ${!mine && his ? `<p class="hint">${esc(pName())}はもう答えたよ！答えると見られます</p>` : ""}
     ${editing ? `<form class="qaform"><textarea class="in" name="t" maxlength="200" placeholder="ここに答えを書いてね">${esc(mine?.t || "")}</textarea>
@@ -156,7 +156,7 @@ function annivOn(d){
 function openAnnivs(){
   const list = annivs().map(a => ({ a, o: nextOcc(a.d) })).sort((x, y) => x.o.localeCompare(y.o));
   openSheet(`<h3>💝 記念日<button class="x" data-a="close">×</button></h3>
-  <p class="muted" style="margin-top:-4px">登録した記念日は、毎年ホームとカレンダーに出ます。ふたりで同じ表示になります。</p>
+  
   <div class="menu"><button data-a="since">💞 付き合った日<span class="r">${S.room.since ? esc(fmtDate(S.room.since)) : "未登録"} ›</span></button></div>
   ${list.length ? `<div class="card" style="padding:6px 16px">${list.map(x => annivItem(x.a, x.o)).join("")}</div>` : ""}
   <button class="btn block" data-a="annivAdd">＋ 記念日を追加</button>`);
@@ -227,6 +227,7 @@ function dateItem(d){
   </div>`;
 }
 
+function openQa(){ openSheetK("qa", `<h3>💭 きょうの質問<button class="x" data-a="close">×</button></h3>${qaHtml(true)}`); }
 function viewCal(){
   if (S.extraErr) return extraNote();
   const t = today();

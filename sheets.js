@@ -187,6 +187,7 @@ function openSettings(){
   <div class="menu">
     <div class="itm">💞 メンバー<span class="r">${esc(nameOf(me()))}${paired ? " ・ " + esc(nameOf(partnerUid())) : "（招待待ち）"}</span></div>
     <button data-a="invite">💌 ${paired ? "招待の状態" : "恋人を招待する"}<span class="r">${paired ? "" : esc(S.room.partnerEmail || "")} ›</span></button>
+    <button data-a="annivs">💝 記念日<span class="r">${S.room?.since ? `${dayDiff(S.room.since, today()) + 1}日目 ` : ""}›</span></button>
   </div>
   <div class="sec">わたし</div>
   <div class="menu">

@@ -13,9 +13,8 @@ function navHtml(){
   const tabs = [
     ["uri", "🏠", "おうち", nb || !uriState().fedMe, S.tab === "uri"],
     ["mori", "🌳", "もり", 0, S.tab === "mori"],
-    ["hiroba", "🪧", "ひろば", 0, S.tab === "hiroba"],
+    ["hiroba", "🪧", "ひろば", fb, S.tab === "hiroba"],
     ["od", "📍", "おでかけ", od, isOd()],
-    ["futari", "💞", "ふたり", fb, S.tab === "futari"],
     ["shop", "🎪", "ショップ", 0, S.tab === "shop"]
   ];
   return `<nav class="gnav"><div class="in">${tabs.map(([id, e, n, b, on]) => `<button class="${on ? "on" : ""}" data-a="tab" data-v="${id}"><span class="ic">${e}</span><b>${n}</b>${b ? `<i class="dot"></i>` : ""}</button>`).join("")}</div></nav>`;
@@ -42,7 +41,7 @@ function isoRoomSvg(room){
     const [x, y] = cellXY(c.i, c.j), rug = ritemOf(id).s === "rug", f = c.f ? -1 : 1;
     return `<g class="furn ${sel === id ? "sel" : ""}" data-pid="${id}" transform="translate(${x} ${y})">${rug ? "" : `<ellipse cy="2" rx="33" ry="7" fill="#3a2230" opacity=".12"/>`}<g transform="scale(${(rug ? .62 : .78) * f} ${rug ? .72 : .78})" filter="url(#${K}p)">${rItemSvg(id, K + id)}</g></g>`;
   }).join("");
-  const grid = ed ? `<g class="grid">${Array.from({ length: GRID_N * GRID_N }, (_, k) => { const i = k % GRID_N, j = Math.floor(k / GRID_N); return `<path data-cell="${i},${j}" d="${cellPath(i, j)}" fill="${sel && pl[sel] && pl[sel].i === i && pl[sel].j === j ? "rgba(244,163,184,.45)" : "rgba(255,255,255,.01)"}" stroke="rgba(226,128,156,.45)" stroke-width="1" stroke-dasharray="3 3"/>`; }).join("")}</g>` : "";
+  const grid = ed ? `<g class="grid">${Array.from({ length: GRID_N * GRID_N }, (_, k) => { const i = k % GRID_N, j = Math.floor(k / GRID_N); return `<path data-cell="${i},${j}" d="${cellPath(i, j)}" fill="${sel && pl[sel] && pl[sel].i === i && pl[sel].j === j ? "rgba(244,163,184,.5)" : (i + j) % 2 ? "rgba(255,255,255,.22)" : "rgba(255,255,255,.08)"}" stroke="rgba(255,255,255,.75)" stroke-width="1.2"/>`; }).join("")}</g>` : "";
   return `<svg class="isosvg" viewBox="0 0 360 300" aria-hidden="true">
     <defs>${rWallDef(room.wall, K)}${rFloorDef(room.floor, K)}${uPuffy(K + "p")}</defs>
     <path d="${lw}" fill="url(#${K}wp)"/><path d="${rw}" fill="url(#${K}wp)"/><path d="${rw}" fill="#3a2230" opacity=".06"/>
@@ -87,18 +86,27 @@ function uriSpot(){
   const c = freeCell(placeNow(), true), [x, y] = cellXY(c.i, c.j);
   return `left:${(x / 360 * 100 - 15).toFixed(1)}%;top:${(y / 300 * 100 - 33).toFixed(1)}%`;
 }
-/* 保存：はじめて動かしたときは、いまの置き方をまるごと書く */
-async function placeSave(id, c){
-  const first = !S.pet?.place, pl = placeNow();
-  if (c) pl[id] = c; else delete pl[id];
+/* 保存：はじめて動かしたときは、いまの置き方をまるごと書く（ch：id → マス か null） */
+async function placeSaveMany(ch){
+  const first = !S.pet?.place, pl = placeNow(), w = {};
+  Object.entries(ch).forEach(([id, c]) => { if (c) pl[id] = c; else delete pl[id]; w[id] = c || deleteField(); });
   S.pet = { ...(S.pet || {}), place: pl };
   render();
-  try { await setDoc(petRef(), { place: first ? pl : { [id]: c || deleteField() } }, { merge: true }); }
+  try { await setDoc(petRef(), { place: first ? pl : w }, { merge: true }); }
   catch (e) { toast("保存できませんでした（" + (e.code || e.message) + "）"); }
+}
+const placeSave = (id, c) => placeSaveMany({ [id]: c });
+/* マスへ動かす。ほかの家具があれば入れかえる（ラグはラグどうし、家具は家具どうし） */
+function placeMove(id, i, j){
+  const pl = placeNow(), c = pl[id]; if (!c || (c.i === i && c.j === j)) return render();
+  const rug = ritemOf(id).s === "rug";
+  const other = Object.keys(pl).find(k => k !== id && pl[k].i === i && pl[k].j === j && (ritemOf(k).s === "rug") === rug);
+  placeSaveMany({ [id]: { ...c, i, j }, ...(other ? { [other]: { ...pl[other], i: c.i, j: c.j } } : {}) });
 }
 const placeToggle = id => { const pl = placeNow(); return placeSave(id, pl[id] ? null : { ...freeCell(pl), f: 0 }); };
 function roomEdit(on){ S.rEdit = on; S.rSel = null; closeSheet(); S.tab = "uri"; render(); }
 function placeFlip(){ const pl = placeNow(), c = pl[S.rSel]; if (c) placeSave(S.rSel, { ...c, f: c.f ? 0 : 1 }); }
+function placeSel(id){ S.rSel = id && S.rSel !== id ? id : null; render(); }
 function placePut(){ const id = S.rSel; S.rSel = null; if (id) placeSave(id, null); }
 /* もようがえ中：家具をつかんで動かす・選んでマスを押す */
 function roomEditBind(){
@@ -107,20 +115,21 @@ function roomEditBind(){
   const pt = e => { const m = svg.getScreenCTM().inverse(); return { x: m.a * e.clientX + m.c * e.clientY + m.e, y: m.b * e.clientX + m.d * e.clientY + m.f }; };
   svg.addEventListener("pointerdown", e => {
     const g = e.target.closest("[data-pid]");
-    if (g) { S.rSel = g.dataset.pid; drag = { id: g.dataset.pid, g, moved: false }; svg.setPointerCapture(e.pointerId); svg.querySelectorAll(".furn.sel").forEach(x => x.classList.remove("sel")); g.classList.add("sel"); e.preventDefault(); return; }
+    if (g) { const p = pt(e), o = placeNow()[g.dataset.pid]; S.rSel = g.dataset.pid; drag = { id: g.dataset.pid, g, s: xyCell(p.x, p.y), o, moved: false }; svg.setPointerCapture(e.pointerId); svg.querySelectorAll(".furn.sel").forEach(x => x.classList.remove("sel")); g.classList.add("sel"); g.parentNode.appendChild(g); e.preventDefault(); return; }
     const cell = e.target.closest("[data-cell]");
-    if (cell && S.rSel) { const [i, j] = cell.dataset.cell.split(",").map(Number), c = placeNow()[S.rSel]; if (c) placeSave(S.rSel, { ...c, i, j }); }
+    if (cell && S.rSel) { const [i, j] = cell.dataset.cell.split(",").map(Number); placeMove(S.rSel, i, j); }
     else if (S.rSel) { S.rSel = null; render(); }
   });
   svg.addEventListener("pointermove", e => {
-    if (!drag) return;
-    const p = pt(e), c = xyCell(p.x, p.y), [x, y] = cellXY(c.i, c.j);
+    if (!drag || !drag.o) return;
+    const p = pt(e), q = xyCell(p.x, p.y), cl = v => Math.max(0, Math.min(GRID_N - 1, v));
+    const c = { i: cl(drag.o.i + q.i - drag.s.i), j: cl(drag.o.j + q.j - drag.s.j) }, [x, y] = cellXY(c.i, c.j);
+    if (drag.c && drag.c.i === c.i && drag.c.j === c.j) return;
     drag.c = c; drag.moved = true; drag.g.setAttribute("transform", `translate(${x} ${y})`);
   });
   const end = () => {
     if (!drag) return; const d = drag; drag = null;
-    const c = placeNow()[d.id];
-    if (d.moved && d.c && c && (d.c.i !== c.i || d.c.j !== c.j)) placeSave(d.id, { ...c, i: d.c.i, j: d.c.j }); else render();
+    if (d.moved && d.c) placeMove(d.id, d.c.i, d.c.j); else render();
   };
   svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
 }
@@ -161,18 +170,21 @@ function viewOuchi(){
     <div class="wbig"><button class="big" data-a="osewa"><span>🍠</span>おせわ</button><button class="big" data-a="wardrobeHave"><span>🎀</span>きせかえ</button><button class="big wd" data-a="roomEdit"><span>🛏️</span>もようがえ</button></div>
   </div>`;
 }
-/* もようがえ中のおうち */
+/* もようがえ中のおうち：下のトレイで ゆかの家具・かべがみ・ゆか・まど・かべかざり を選ぶ */
+const ETABS = [["free", "かぐ"], ["wall", "かべがみ"], ["floor", "ゆか"], ["win", "まど"], ["deco", "かざり"]];
 function viewRoomEdit(u){
-  const pl = placeNow(), sel = S.rSel && pl[S.rSel] ? ritemOf(S.rSel) : null;
-  const away = RITEMS.filter(it => isFreeItem(it) && rOwned(it) && !pl[it.id]);
+  const pl = placeNow(), room = roomNow(), sel = S.rSel && pl[S.rSel] ? ritemOf(S.rSel) : null, tab = S.eTab || "free";
+  const own = RITEMS.filter(it => rOwned(it) && (tab === "free" ? isFreeItem(it) : it.s === tab));
+  const cell = it => { const on = tab === "free" ? !!pl[it.id] : room[it.s] === it.id;
+    return `<button class="witem ritem ${on ? "on" : ""} ${S.rSel === it.id ? "sel" : ""}" data-a="${tab === "free" ? (on ? "placeSel" : "placeAdd") : "rmPlace"}" data-id="${it.id}"><div class="rth">${roomThumb(it)}</div><b>${esc(it.n)}</b>${on ? `<small>${tab === "free" ? "おいてる" : "つかってる"}</small>` : ""}</button>`; };
   return `<div class="scene ouchi editing">${wTop()}
     <div class="wname"><span class="etag">🛏️ もようがえちゅう</span></div>
     <div class="room edit" id="ustage">${isoRoomSvg()}</div>
+    ${sel ? `<div class="esel"><b>${sel.e} ${esc(sel.n)}</b><button class="btn ghost sm" data-a="placeFlip">↔ むき</button><button class="btn ghost sm" data-a="placePut">しまう</button><button class="x" data-a="placeSel" aria-label="えらぶのをやめる">×</button></div>`
+      : `<p class="ehint">${tab === "free" ? "家具をドラッグして、すきなマスへ" : "えらぶと すぐかわるよ"}</p>`}
     <div class="epanel">
-      ${sel ? `<div class="erow"><b>${sel.e} ${esc(sel.n)}</b><button class="btn ghost sm" data-a="placeFlip">↔ むき</button><button class="btn ghost sm" data-a="placePut">しまう</button></div>`
-        : `<p class="muted ehint">家具をおさえて、うごかしたいマスへ</p>`}
-      ${away.length ? `<div class="lbl2">しまってある家具（おすとおく）</div><div class="eaway">${away.map(it => `<button class="witem ritem" data-a="placeAdd" data-id="${it.id}"><div class="rth">${roomThumb(it)}</div><b>${esc(it.n)}</b></button>`).join("")}</div>` : ""}
-      <div class="erow"><button class="btn ghost" data-a="roomOpen">🛋️ かぐやさん</button><button class="btn" data-a="roomEditDone">できた</button></div>
+      <div class="ehd"><div class="chips">${ETABS.map(([k, n]) => `<button class="chip ${tab === k ? "on" : ""}" data-a="eTab" data-v="${k}">${n}</button>`).join("")}</div><button class="btn sm" data-a="roomEditDone">できた</button></div>
+      <div class="eaway">${own.map(cell).join("")}<button class="witem ritem ebuy" data-a="roomOpen"><div class="rth">🛋️</div><b>かぐやさん</b><small>かいにいく</small></button></div>
     </div>
   </div>`;
 }
@@ -216,7 +228,11 @@ const SPOTS = [
   { id:"jump", n:"ジャンプのおか",   e:"⛰️", c:"#7fb9d6", bg:"#d6ecf6", act:"jumpOpen" },
   { id:"otsu", n:"おつかいの道",     e:"🎒", c:"#e3a35c", bg:"#fbe6cc", act:"otsuOpen" },
   { id:"omi",  n:"うらないの神社",   e:"🎋", c:"#ec8fa8", bg:"#fde3ea", act:"omikuji" },
-  { id:"uq",   n:"ものしりの木",     e:"🧩", c:"#b69ae0", bg:"#ece4fb", act:"qz" }
+  { id:"uq",   n:"ものしりの木",     e:"🧩", c:"#b69ae0", bg:"#ece4fb", act:"qz" },
+  { id:"qa",   n:"しつもんのベンチ", e:"💭", c:"#8bb7e6", bg:"#e1eefb", act:"qaOpen" },
+  { id:"aisho", n:"あいしょうの泉",  e:"💯", c:"#a88fd9", bg:"#ece4fb", act:"quiz" },
+  { id:"letter", n:"ゆうびんきょく", e:"💌", c:"#e98aa2", bg:"#fde3ea", act:"letterHub" },
+  { id:"ticket", n:"おねがい屋さん", e:"🎟", c:"#e0b04f", bg:"#fbf0d2", act:"ticketsGot" }
 ];
 function spotInfo(s){
   const done = dailyOf(s.id).done(me());
@@ -224,6 +240,12 @@ function spotInfo(s){
   if (s.id === "game" && done) return { on: true, t: `${AC} きょう ${gameInfo(me()).last ?? 0}こ` };
   if (s.id === "jump" && done) return { on: true, t: `きょう ${jumpInfo(me()).last ?? 0}こ` };
   if (s.id === "omi" && done) return { on: true, t: `きょうは ${omikuji(today()).total}` };
+  const pu = partnerUid();
+  if (s.id === "letter" && lettersIn().length) return { on: true, t: `💌 ${lettersIn().length}通とどいてる`, hot: true };
+  if (s.id === "ticket" && S.tickets.length) { const n = tkGot().filter(x => x.status === "new").length, u = tkGave().filter(x => x.status === "used").length;
+    if (u) return { on: true, t: `つかわれたのが${u}枚`, hot: true }; if (n && !dOn("ticket")) return { on: true, t: `使えるのが${n}枚` }; }
+  if (s.id === "aisho" && pu && dOn("aisho") && !done) { const w = QSETS.filter(x => qDone(x.id, pu) && !qDone(x.id, me())).length; if (w) return { on: true, t: `${esc(pName())}が${w}つ答えたよ`, hot: true }; }
+  if (s.id === "qa" && pu && dOn("qa") && !done && qaAns(today(), pu)) return { on: true, t: `${esc(pName())}は答えたよ`, hot: true };
   if (done) return { on: true, t: "✓ きょうはできた" };
   if (!dOn(s.id)) return { on: false, t: `次は ${dailyNext(s.id)}` };
   return { on: true, t: "", hot: true };

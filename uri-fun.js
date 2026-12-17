@@ -144,10 +144,10 @@ function openLetters(tab){
 function letterCardHtml(){
   const pu = partnerUid(), pn = pu ? nameOf(pu) : "恋人", nIn = lettersIn().length;
   const lastOut = S.letters.find(l => l.from === me());
-  return `<div class="card"><h2>💌 うりぼーの伝言係</h2>
+  return `<div class="card">
     ${nIn ? `<button class="btn lav block" data-a="letterGet">${esc(pn)}からのおてがみ（${nIn}通）をうけとる</button><div class="gap"></div>` : ""}
     <button class="btn block" data-a="letterNew">${esc(pn)}へおてがみをあずける</button>
-    <div class="lstat">${lastOut ? (lastOut.read ? `さいごのおてがみは、${esc(pn)}が読んでくれたよ💗` : `さいごのおてがみは、いまとどけ中…`) : `あずけると、${esc(pn)}がアプリを開いたときに${esc(uriName())}が届けにいくよ`}</div>
+    <div class="lstat">${lastOut ? (lastOut.read ? `さいごのおてがみは、${esc(pn)}が読んでくれたよ💗` : `さいごのおてがみは、いまとどけ中…`) : ""}</div>
     ${S.letters.length ? `<div style="text-align:center"><button class="linkbtn" data-a="letters">これまでのおてがみ ›</button></div>` : ""}
   </div>`;
 }
@@ -404,19 +404,19 @@ function roomThumb(it){
 function openRoomShop(){
   const u = uriState(), room = roomNow(), bal = S.pet?.acorns || 0, mon = new Date().getMonth() + 1;
   const sl = S.rSlot || "all";
-  const rank = it => rOwned(it) ? 0 : it.o ? 3 : it.g ? 4 : it.dx ? 2 : 1;
+  const rank = it => rOwned(it) ? 5 : it.o ? 3 : it.g ? 4 : it.dx ? 2 : 1;
   const list = RITEMS.filter(it => (sl === "all" || it.s === sl) && (rOwned(it) || !it.m || it.m.includes(mon))).sort((a, b) => rank(a) - rank(b));
   const cell = it => {
-    const on = isFreeItem(it) ? !!placeNow()[it.id] : room[it.s] === it.id, own = rOwned(it);
+    const own = rOwned(it);
     if (!own && (it.o || it.g)) return `<button class="witem ritem lock" disabled><div class="rth">${roomThumb(it)}</div><b>${esc(it.n)}</b><small>${it.o ? "おつかいで見つかるかも" : `${GACHAS[it.g - 1].n}ガチャで出るよ`}</small></button>`;
-    const foot = own ? (on ? "おいてる ✓" : RSLOTS[it.s]) : `${AC}${it.p}${it.m ? " ・ 期間限定" : it.dx ? " ・ ごうか" : ""}`;
-    return `<button class="witem ritem ${on ? "on" : ""} ${!own && bal < it.p ? "poor" : ""} ${!own && it.dx ? "dx" : ""}" data-a="${own ? "rmPlace" : "rmBuy"}" data-id="${it.id}"><div class="rth">${roomThumb(it)}</div><b>${esc(it.n)}</b><small>${foot}</small></button>`;
+    if (own) return `<div class="witem ritem have"><div class="rth">${roomThumb(it)}</div><b>${esc(it.n)}</b><small>もってる</small></div>`;
+    return `<button class="witem ritem ${bal < it.p ? "poor" : ""} ${it.dx ? "dx" : ""}" data-a="rmBuy" data-id="${it.id}"><div class="rth">${roomThumb(it)}</div><b>${esc(it.n)}</b><small>${AC}${it.p}${it.m ? " ・ 期間限定" : it.dx ? " ・ ごうか" : ""}</small></button>`;
   };
   openSheetK("ward", `<h3>🛋️ かぐやさん<button class="x" data-a="close">×</button></h3>
   <div class="rprev"><div class="uroom">${isoRoomSvg(room)}</div><div class="wbal">${AC} ${bal}こ</div></div>
   <div class="chips">${[["all", "すべて"], ...Object.entries(RSLOTS)].map(([k, n]) => `<button class="chip ${sl === k ? "on" : ""}" data-a="rmSlot" data-v="${k}">${n}</button>`).join("")}</div>
   <div class="wgrid">${list.map(cell).join("")}</div>
-  <p class="muted" style="text-align:center;font-size:12px">タップでおく・しまう。家具はおうちの「もようがえ」でうごかせるよ</p>`);
+  `);
 }
 function wardrobeSeg(t){
   return `<div class="seg"><button class="${t === "have" ? "on" : ""}" data-a="wTab" data-v="have">もちもの ${UITEMS.filter(owned).length}</button><button class="${t === "shop" ? "on" : ""}" data-a="wTab" data-v="shop">おみせ</button></div>`;
@@ -436,13 +436,14 @@ async function roomBuy(id){
 }
 async function roomPlace(id){
   const it = ritemOf(id); if (!it || !rOwned(it)) return;
-  if (isFreeItem(it)) { await placeToggle(id); openRoomShop(); return; }
+  const sh = () => { if ($layer.querySelector('.sheet[data-k="ward"]')) openRoomShop(); };
+  if (isFreeItem(it)) { await placeToggle(id); sh(); return; }
   const cur = roomNow()[it.s], must = it.s in RDEF;
   if (cur === id && must) return; // かべがみ・ゆか・まどは、はずせない（ほかのを選ぶ）
   const val = cur === id ? null : id;
   const r = { ...(S.pet?.room || {}) }; if (val) r[it.s] = val; else delete r[it.s];
   S.pet = { ...(S.pet || {}), room: r };
-  openRoomShop(); render();
+  sh(); render();
   try { await setDoc(petRef(), { room: { [it.s]: val || deleteField() } }, { merge: true }); }
   catch (e) { toast("保存できませんでした（" + (e.code || e.message) + "）"); }
 }

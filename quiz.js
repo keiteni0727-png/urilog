@@ -290,11 +290,6 @@ function uqToday(){
   return { q, o, ans: opts[0], note };
 }
 const uqMine = uid => { const r = S.pet?.uq?.[uid]; return r && r.d === today() ? r : null; };
-function qzTileSub(){
-  if (dOn("uq") && sqWaiting()) return `${esc(pName())}のクイズがとどいたよ`;
-  if (!dOn("uq") && !uqMine(me())) return dailyOffSub("uq");
-  return uqMine(me()) ? (uqMine(me()).ok ? "きょうのうりぼークイズ 正解！" : "きょうのうりぼークイズ ざんねん") : "きょうのうりぼークイズはまだ";
-}
 function openQz(v){ S.qz2 = v || { v: "hub" }; if (!$layer.querySelector('.sheet[data-k="qz"]')) S.qzLastV = null; renderQz(); }
 function renderQz(){
   const v = S.qz2 || { v: "hub" };

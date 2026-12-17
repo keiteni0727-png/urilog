@@ -7,6 +7,7 @@ function render(){
   if (!S.room) return;
   const qta = document.querySelector(".qaform textarea"), qkeep = qta ? { v: qta.value, f: document.activeElement === qta } : null;
   renderMain();
+  if ($layer.querySelector('.sheet[data-k="qa"]')) openQa();
   if (S.tab === "uri" && S.rEdit) roomEditBind();
   uriCheckEvolve();
   otsuCheck();
@@ -15,13 +16,13 @@ function render(){
 }
 function renderMain(){
   if (S.tab === "home") S.tab = "uri";
+  if (S.tab === "futari") S.tab = "hiroba";
   const paired = isPaired(), world = isWorld();
   document.body.classList.toggle("inworld", world);
-  const title = isOd() ? "おでかけ" : "ふたり";
+  const title = "おでかけ";
   $app.innerHTML = world ? `<div id="view">${view()}</div>` : `
   <header class="top hd2">
     <div class="ttl"><h1>${title}</h1></div>
-    ${S.tab === "futari" ? `<span class="status ${paired ? "" : "wait"}">${paired ? `${esc(nameOf(me()))} ♡ ${esc(nameOf(partnerUid()))}` : "招待待ち"}</span>` : ""}
     <button class="iconbtn" data-a="settings" aria-label="設定">${IC.gear}</button>
   </header>
   ${paired ? "" : `<div class="card invite"><span class="deco">💌</span><h2>恋人を招待しよう</h2><p>${S.room.partnerEmail ? `${esc(S.room.partnerEmail)} の登録を待っています。` : "恋人のメールアドレスを登録すると、ふたりで同じリストが使えます。"}</p><button class="btn sm" data-a="invite">${S.room.partnerEmail ? "招待の確認・送り直し" : "恋人のメールアドレスを登録"}</button></div>`}
@@ -39,9 +40,8 @@ function view(){
   if (S.tab === "hiroba") return viewHiroba();
   if (S.tab === "shop") return viewShop();
   if (S.tab === "memo") { const h = odSeg() + viewMemo(); markNotesSeen(); return h; }
-  if (S.tab === "cal") return odSeg() + viewCal();
+  if (S.tab === "cal") return odSeg() + (S.extraErr ? "" : statRowHtml()) + viewCal();
   if (S.tab === "uri") return viewOuchi();
-  if (S.tab === "futari") return viewFutari();
   return viewList();
 }
 
@@ -153,7 +153,7 @@ function noticeHtml(){
   const rows = [], pu = partnerUid(), row = (ic, bg, t, sub, act, right) => `<div class="nrow" ${act}><span class="ni" style="background:${bg}">${ic}</span><div class="t"><b>${t}</b><small>${sub}</small></div>${right || `<span class="go">›</span>`}</div>`;
   const nIn = lettersIn().length;
   if (nIn) rows.push(row("💌", "var(--pink-l)", `${esc(pName())}からおてがみ${nIn > 1 ? `（${nIn}通）` : ""}`, `${esc(uriName())}があずかってるよ`, "", `<button class="btn sm" data-a="letterGet">うけとる</button>`));
-  try { annivOn(today()).forEach(a => rows.push(row(esc(a.e), "var(--peach-l)", `きょうは${esc(a.t)}！`, esc(a.s || ""), `data-a="tab" data-v="futari"`))); } catch (e) {}
+  try { annivOn(today()).forEach(a => rows.push(row(esc(a.e), "var(--peach-l)", `きょうは${esc(a.t)}！`, esc(a.s || ""), `data-a="annivs"`))); } catch (e) {}
   if (!S.needRules && S.tickets.length) {
     tkGave().filter(t => t.status === "used").forEach(t => rows.push(row(esc(t.e || "🎟"), "var(--butter-l)", `「${esc(t.t)}」が使われたよ`, `${esc(pName())}のお願いをかなえてあげてね`, `data-a="tickets" data-v="gave"`)));
     const fresh = tkGot().filter(t => t.status === "new" && (t.at || 0) > tkSeenAt());
@@ -173,32 +173,10 @@ function statRowHtml(){
   if (n) { const left = dayDiff(t, n.date); a = `<div class="card stat ${left === 0 ? "today" : ""}" data-a="dateOpen" data-id="${n.id}"><div class="l">${left === 0 ? "きょうは" : "次のデートまで"}</div><div class="n">${left === 0 ? `<span style="font-size:20px">デートの日💕</span>` : `<small>あと</small>${left}<small>日</small>`}</div><div class="s">${esc(fmtShort(n.date))} ${esc(dateTitle(n))}</div></div>`; }
   else a = `<div class="card stat" data-a="dateAdd"><div class="l">次のデート</div><div class="n" style="font-size:17px;padding:6px 0">予定を入れる ＋</div><div class="s">カウントダウンが出るよ</div></div>`;
   let b;
-  if (since && dayDiff(since, t) >= 0) b = `<div class="card stat" data-a="tab" data-v="futari"><div class="l">付き合って</div><div class="n">${dayDiff(since, t) + 1}<small>日目</small></div><div class="s">${esc(annivNextText())}</div></div>`;
+  if (since && dayDiff(since, t) >= 0) b = `<div class="card stat" data-a="annivs"><div class="l">付き合って</div><div class="n">${dayDiff(since, t) + 1}<small>日目</small></div><div class="s">${esc(annivNextText())}</div></div>`;
   else b = `<div class="card stat" data-a="since"><div class="l">付き合った日</div><div class="n" style="font-size:17px;padding:6px 0">登録する ＋</div><div class="s">記念日カウンターが出るよ</div></div>`;
   return `<div class="two">${a}${b}</div>`;
 }
-/* ふたり：やりとり・あそび */
-function viewFutari(){
-  if (S.needRules) return rulesNote("ふたりの機能");
-  const pu = partnerUid(), since = S.room?.since, t = today();
-  const tile = (ic, bg, n, sub, act, badge, off) => `<div class="tile ${off ? "off" : ""}" ${act}>${badge ? `<span class="badge">${badge}</span>` : ""}<div class="ic" style="background:${bg}">${ic}</div><b>${n}</b><small>${sub}</small></div>`;
-  const o = omikuji(t), nIn = lettersIn().length, lastOut = S.letters.find(l => l.from === me());
-  const tkN = tkGot().filter(x => x.status === "new").length, tkB = tkGave().filter(x => x.status === "used").length + tkGot().filter(x => x.status === "new" && (x.at || 0) > tkSeenAt()).length;
-  const qW = pu ? QSETS.filter(x => qDone(x.id, pu) && !qDone(x.id, me())).length : 0, qD = pu ? QSETS.filter(x => qDone(x.id, pu) && qDone(x.id, me())).length : 0;
-  const nAnniv = (since ? 1 : 0) + annivs().length;
-  return `${S.extraErr ? "" : statRowHtml()}
-    <div class="lbl2">まいにち</div>
-    ${dOn("qa") ? qaHtml() : `<div class="card qoff"><span>💭 質問はおやすみ ・ 次は${dailyNext("qa")}</span><button class="linkbtn" data-a="qaHist">これまで ›</button></div>`}
-    <div class="tiles">${tile("🎋", "#fdecea", "おみくじ", omiOpened(me()) ? `きょうは <b class="omt">${o.total}</b>` : dOn("omi") ? "きょうのお楽しみ" : dailyOffSub("omi"), `data-a="omikuji"`, "", !dOn("omi") && !omiOpened(me()))}
-      ${tile("🧩", "var(--mint-l)", "クイズ", qzTileSub(), `data-a="qz"`, dOn("uq") && sqWaiting() ? "!" : "", !dOn("uq") && !uqMine(me()))}</div>
-    <div class="lbl2">きもちを伝える</div>
-    <div class="tiles">${tile("💌", "var(--pink-l)", "おてがみ", nIn ? `${nIn}通とどいてる` : !dOn("letter") ? dailyOffSub("letter") : lastOut ? (lastOut.read ? "さいごのは読んでくれたよ" : "とどけ中…") : `${esc(uriName())}が届けてくれるよ`, `data-a="letterHub"`, nIn, !nIn && !dOn("letter"))}
-      ${tile("🎟", "var(--butter-l)", "お願いチケット", tkN ? `使えるのが${tkN}枚` : dOn("ticket") ? "きょうのお楽しみ" : dailyOffSub("ticket"), `data-a="tickets" data-v="got"`, tkB, !tkN && !tkB && !dOn("ticket"))}</div>
-    <div class="lbl2">あそぶ・しる</div>
-    <div class="tiles">${tile("💯", "var(--lav-l)", "相性テスト", !dOn("aisho") ? dailyOffSub("aisho") : qW ? `${esc(pName())}が${qW}つ答えたよ` : `${qD} / ${QSETS.length} クリア`, `data-a="quiz"`, dOn("aisho") ? qW : "", !dOn("aisho"))}
-      ${tile("💝", "var(--peach-l)", "記念日", `${nAnniv}件 ・ 追加・編集`, `data-a="annivs"`)}</div>`;
-}
-
 /* =============== マッチ！（ふたりとも行きたいが新しくできたとき） =============== */
 /* ♡を押したときの小さいハート */
 function heartPop(el){

@@ -76,7 +76,7 @@ function dailySub(id){
   return his || (x.done(me()) ? "できた" : "まだ");
 }
 function dailyGo(id){
-  if (id === "qa") { document.querySelector(".qday")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  if (id === "qa") { openQa(); return; }
   ({ omi: openOmikuji, uq: () => openQz(), toy: openToys, game: openGame, jump: openJump, otsu: openOtsu, snack: openSnack,
      letter: openLetterNew, ticket: openTicketNew, aisho: () => { dailyMark("aisho"); openQuiz(); }, gacha: openGacha })[id]?.();
 }

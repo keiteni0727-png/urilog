@@ -34,7 +34,7 @@ document.addEventListener("click", async ev => {
       let v = el.dataset.v; if (v === "od") v = S.odLast || "cal";
       if (OD_TABS.includes(v)) S.odLast = v;
       if (v === "memo" && S.tab !== "memo") S.notesPrev = notesSeenAt();
-      S.tab = v; S.noteEdit = null; S.rEdit = false; render(); window.scrollTo(0, 0); break;
+      S.tab = v; S.noteEdit = null; S.rEdit = false; S.mEdit = false; render(); window.scrollTo(0, 0); break;
     }
     case "wardrobeHave": S.wTab = "have"; openWardrobe(); break;
     case "roomOpen": openRoomShop(); break;
@@ -101,12 +101,15 @@ document.addEventListener("click", async ev => {
     case "roomEdit": roomEdit(true); break;
     case "roomEditDone": roomEdit(false); break;
     case "placeFlip": placeFlip(); break;
+    case "placeSel": placeSel(id); break;
+    case "eTab": S.eTab = el.dataset.v; S.rSel = null; render(); break;
     case "placePut": placePut(); break;
     case "placeAdd": { const pl = placeNow(); S.rSel = id; placeSave(id, { ...freeCell(pl), f: 0 }); break; }
-    case "moriDeco": openMoriDeco(); break;
+    case "moriDeco": S.mEdit = true; render(); break;
+    case "moriDecoDone": S.mEdit = false; render(); break;
     case "moriPut": moriPut(id); break;
     case "moriBuy": moriBuy(id); break;
-    case "mSlot": S.mSlot = el.dataset.v; openMoriDeco(); break;
+    case "mSlot": S.mSlot = el.dataset.v; render(); break;
     case "gTier": if (!gBusy) { S.gTier = +el.dataset.v; openGacha(); } break;
     case "gachaSpin": if (dailyGate("gacha")) gachaSpin(); break;
     case "gameStart": gameStart(); break;
@@ -115,6 +118,8 @@ document.addEventListener("click", async ev => {
     case "itemToggle": { const d = S.dates.find(x => x.id === id); if (d) saveShiori(id, { items: (d.items || []).map((x, i) => i === +el.dataset.v ? { ...x, done: !x.done } : x) }); break; }
     case "itemDel": { const d = S.dates.find(x => x.id === id); const it = d && (d.items || [])[+el.dataset.v]; if (!it || !await askConfirm("持ち物を消しますか？", `「${esc(it.tx || "")}」をしおりから消します。`)) break; saveShiori(id, { items: (d.items || []).filter((_, i) => i !== +el.dataset.v) }); break; }
     case "tickets": openTickets(el.dataset.v); break;
+    case "ticketsGot": openTickets(tkGave().some(t => t.status === "used") ? "gave" : "got"); break;
+    case "qaOpen": openQa(); break;
     case "tkTab": openTickets(el.dataset.v); break;
     case "tkNew": if (dailyGate("ticket")) openTicketNew(); break;
     case "tkUse": pendingTk = id; confirmSheet("このチケットを使う？", "使うと、" + esc(pName()) + "のホームにお知らせが出ます。", "使う！", "tkUseOk", false); break;

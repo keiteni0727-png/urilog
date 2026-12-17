@@ -495,10 +495,6 @@ header.hd2 .iconbtn{align-self:center}
 .drow.ok .t b{color:var(--muted)}
 .dfoot{margin-top:6px;padding:8px 10px;border-radius:12px;background:#faf6f8;font-size:12px;color:var(--muted);text-align:center}
 .dfoot.on{background:var(--butter-l);color:var(--text);font-weight:600}
-.tile.off{opacity:.5}
-.tile.off .ic{filter:grayscale(.7)}
-.qoff{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;font-size:13px;color:var(--muted)}
-.qoff .linkbtn{white-space:nowrap}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .two .card{margin:0;padding:12px 14px;cursor:pointer}
 .stat .l{font-size:11.5px;color:var(--muted)}
@@ -506,14 +502,6 @@ header.hd2 .iconbtn{align-self:center}
 .stat .n small{font-size:12px;font-weight:700;margin:0 2px}
 .stat .s{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat.today{background:linear-gradient(135deg,#fde8ee,#fff0ea)}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.tile{background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:12px;position:relative;min-height:100px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.tile:active{transform:scale(.97)}
-.tile .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:22px;margin-bottom:6px}
-.tile b{display:block;font-size:14px}
-.tile small{display:block;font-size:11.5px;color:var(--muted);line-height:1.4}
-.tile small .omt{display:inline;font-size:12px;color:#d9534f}
-.tile .badge{position:absolute;top:10px;right:10px}
 .lbl2{font-size:12px;color:var(--muted);margin:14px 6px 6px}
 .uroom{position:absolute;inset:0;z-index:0;pointer-events:none}
 .uroom svg{width:100%;height:100%;display:block}
@@ -581,12 +569,12 @@ header.hd2 .iconbtn{align-self:center}
 .witem.on{border-color:var(--pink);background:var(--pink-l)}
 .witem.on small{color:var(--pink-d);font-weight:700}
 .witem.lock{opacity:.6;cursor:default}
+.witem.have{opacity:.55;cursor:default}
 .witem.lock .uri{filter:grayscale(1)}
 .witem.poor small{color:#d46a7e}
 /* どんぐり拾い */
 .acn{display:inline-block;width:.95em;height:1.14em;vertical-align:-.2em;line-height:0}
 .acn svg{width:100%;height:100%;display:block}
-.tile .ic .acn{width:24px;height:29px;vertical-align:0}
 .ugpill.rush{color:#fff;background:#e2809c;animation:uheart .9s ease infinite}
 .ughelp{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 6px;text-align:left}
 .ughelp div{display:flex;align-items:center;gap:6px;font-size:12.5px;background:var(--butter-l);border-radius:12px;padding:5px 8px}
@@ -833,7 +821,8 @@ body.inworld .wrap{max-width:none;padding:0}
 .found .c{width:44px;height:44px;border-radius:50%;background:var(--butter);display:grid;place-items:center;font-size:22px;position:relative}
 .found .c:after{content:"!";position:absolute;top:-8px;right:-6px;width:20px;height:20px;border-radius:50%;background:#e2665f;color:#fff;font-size:13px;display:grid;place-items:center;border:2px solid #fff}
 /* もりは画面より長いので、ボタンは画面の下に固定する */
-.mori .wbig,.mori .wside,.mori .found{position:fixed}
+.mori .wbig,.mori .wside,.mori .found,.mori .epanel{position:fixed}
+.mori .epanel{left:max(10px,calc(50% - 250px));right:max(10px,calc(50% - 250px))}
 .mori .wbig{left:max(0px,calc(50% - 260px));right:max(0px,calc(50% - 260px));padding-right:96px;bottom:calc(var(--navb) + 100px)}
 .mori .wside{right:max(4px,calc(50% - 256px));bottom:calc(var(--navb) + 104px)}
 .mori .found{right:max(0px,calc(50% - 260px));bottom:calc(var(--navb) + 196px)}
@@ -894,10 +883,16 @@ button.drow{width:100%;border:0;border-top:1px dashed var(--line);background:non
 .room .furn{cursor:grab}
 .room .furn.sel{filter:drop-shadow(0 0 4px #f4a3b8) drop-shadow(0 0 2px #fff)}
 .etag{background:var(--pink-d);color:#fff;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700}
-.epanel{position:absolute;left:10px;right:10px;bottom:calc(var(--navb) + 100px);z-index:6;background:rgba(255,255,255,.94);border-radius:22px;box-shadow:var(--shadow);padding:10px 12px}
-.epanel .erow{display:flex;align-items:center;gap:8px}
-.epanel .erow b{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.epanel .erow .btn{flex:1}
-.epanel .ehint{text-align:center;margin:4px 0 8px}
+.ouchi.editing{padding-bottom:calc(var(--navb) + 290px)}
+.epanel{position:absolute;left:10px;right:10px;bottom:calc(var(--navb) + 96px);z-index:6;background:rgba(255,255,255,.96);border-radius:22px;box-shadow:var(--shadow);padding:10px 12px 4px}
+.ehd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ehd .chips{flex:1;min-width:0;margin:0;padding:2px}
+.ehd .btn{flex:none;padding-left:18px;padding-right:18px}
 .eaway{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}
 .eaway .witem{flex:none;width:84px}
+.eaway .witem.sel{outline:3px solid var(--pink-d)}
+.eaway .ebuy .rth{display:grid;place-items:center;font-size:30px}
+.ehint{text-align:center;font-size:12px;color:var(--muted);margin:6px 0 0}
+.esel{display:flex;align-items:center;gap:6px;margin:6px 14px 0;background:#fff;border-radius:99px;padding:6px 6px 6px 14px;box-shadow:var(--shadow);position:relative;z-index:6}
+.esel .x{flex:none;border:0;background:var(--line);width:30px;height:30px;border-radius:50%;cursor:pointer;color:var(--muted);font-size:16px}
+.esel b{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

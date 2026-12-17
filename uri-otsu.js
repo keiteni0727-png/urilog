@@ -212,7 +212,7 @@ const snkToday = uid => { const k = S.pet?.snk?.[uid]; return k?.last === today(
 function openSnack(){
   const bal = S.pet?.acorns || 0, done = snkToday(me()), pu = partnerUid(), pd = pu && snkToday(pu);
   openSheet(`<h3>🍰 おやつやさん<button class="x" data-a="close">×</button></h3>
-    <p class="muted otp">${done ? `きょうは${snackOf(done).e}${esc(snackOf(done).n)}をあげたよ。またあしたね` : "1日1回、ごはんとはべつにあげられるよ。せいちょうポイントが増える！"} ・ ${AC} ${bal}こ</p>
+    <p class="muted otp">${done ? `きょうは${snackOf(done).e}${esc(snackOf(done).n)}をあげたよ。またあしたね` : "1日1回 ・ せいちょうポイントが増えるよ"} ・ ${AC} ${bal}こ</p>
     <div class="snlist">${SNACKS.map(s => `<button class="snrow ${bal < s.p ? "poor" : ""}" data-a="snackBuy" data-id="${s.id}" ${done ? "disabled" : ""}><span class="sne">${s.e}</span><div class="t"><b>${esc(s.n)}</b><small>せいちょう +${s.xp}</small></div><em>${AC}${s.p}</em></button>`).join("")}</div>
     ${pu ? `<p class="muted otp">${esc(nameOf(pu))}：${pd ? `きょうは${snackOf(pd).e}をあげたよ` : "まだあげていないよ"}</p>` : ""}`);
 }
