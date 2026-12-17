@@ -88,8 +88,22 @@ document.addEventListener("click", async ev => {
     case "snackOpen": if (snkToday(me()) || dailyGate("snack")) openSnack(); break;
     case "snackBuy": snackBuy(id); break;
     case "gachaOpen": if (dailyGate("gacha")) openGacha(); break;
+    case "gachaTier": if (dailyGate("gacha")) { S.gTier = +el.dataset.v; openGacha(); } break;
+    case "gachaFree": S.gTier = 1; openGacha(); gachaSpin(true); break;
+    case "notices": openNotices(); break;
+    case "dailyOpen": openDaily(); break;
+    case "kiroku": openKiroku(); break;
+    case "gZukan": openZukan(); break;
+    case "osewa": openOsewa(); break;
+    case "feedGo": feedGo(); break;
+    case "wardrobeShop": S.wTab = "shop"; openWardrobe(); break;
+    case "moriFind": moriFind(); break;
+    case "moriDeco": openMoriDeco(); break;
+    case "moriPut": moriPut(id); break;
+    case "moriBuy": moriBuy(id); break;
+    case "mSlot": S.mSlot = el.dataset.v; openMoriDeco(); break;
     case "gTier": if (!gBusy) { S.gTier = +el.dataset.v; openGacha(); } break;
-    case "gachaSpin": gachaSpin(); break;
+    case "gachaSpin": if (dailyGate("gacha")) gachaSpin(); break;
     case "gameStart": gameStart(); break;
     case "gameClose": gameClose(); break;
     case "planDel": { const d = S.dates.find(x => x.id === id); const it = d && (d.plan || [])[+el.dataset.v]; if (!it || !await askConfirm("この予定を消しますか？", `「${esc(((it.tm ? it.tm + " " : "") + (it.tx || "")).trim())}」をしおりから消します。`)) break; saveShiori(id, { plan: (d.plan || []).filter((_, i) => i !== +el.dataset.v) }); break; }

@@ -260,16 +260,18 @@ function openGacha(res){
     <div class="lbl2">${g.n}ガチャのなかみ（${have} / ${pool.length}）${have === pool.length ? " 🎉コンプリート！" : ""}</div>
     <div class="wgrid">${pool.map(x => `<div class="witem ${gHas(x) ? "" : "lock"}">${gThumb(x)}<b>${gHas(x) ? esc(x.it.n) : "？？？"}</b><small>${x.k === "w" ? USLOTS[x.it.s] : RSLOTS[x.it.s]}</small></div>`).join("")}</div>`);
 }
-async function gachaSpin(){
-  const t = S.gTier || 1, g = GACHAS[t - 1], bal = S.pet?.acorns || 0;
+/* free：1日1回むりょう（ノーマルの中から。きょうのお楽しみには数えない） */
+async function gachaSpin(free){
+  if (free) { if (!gFreeLeft()) return; S.gTier = 1; }
+  const t = S.gTier || 1, g = GACHAS[t - 1], bal = S.pet?.acorns || 0, cost = free ? 0 : g.p;
   if (gBusy) return;
-  if (bal < g.p) { toast(`どんぐりがあと${g.p - bal}こ足りないよ`); return; }
-  const pool = gachaPool(t), x = pool[Math.floor(Math.random() * pool.length)], dup = gHas(x), key = x.k === "w" ? "items" : "ritems", d = -g.p + (dup ? g.back : 0);
+  if (bal < cost) { toast(`どんぐりがあと${cost - bal}こ足りないよ`); return; }
+  const pool = gachaPool(t), x = pool[Math.floor(Math.random() * pool.length)], dup = gHas(x), key = x.k === "w" ? "items" : "ritems", d = -cost + (dup ? g.back : 0);
   gBusy = true;
   try {
-    await setDoc(petRef(), { acorns: increment(d), gachaN: increment(1), ...(dup ? {} : { [key]: { [x.it.id]: true } }) }, { merge: true });
-    S.pet = { ...(S.pet || {}), acorns: bal + d, ...(dup ? {} : { [key]: { ...(S.pet?.[key] || {}), [x.it.id]: true } }) };
-    dailyMark("gacha");
+    await setDoc(petRef(), { acorns: increment(d), gachaN: increment(1), ...(free ? { gfree: { [me()]: today() } } : {}), ...(dup ? {} : { [key]: { [x.it.id]: true } }) }, { merge: true });
+    S.pet = { ...(S.pet || {}), acorns: bal + d, ...(free ? { gfree: { ...(S.pet?.gfree || {}), [me()]: today() } } : {}), ...(dup ? {} : { [key]: { ...(S.pet?.[key] || {}), [x.it.id]: true } }) };
+    if (!free) dailyMark("gacha");
   } catch (e) { gBusy = false; toast("まわせませんでした（" + (e.code || e.message) + "）"); return; }
   if (!document.getElementById("gmach")) openGacha();
   document.getElementById("gmach")?.classList.add("spin");

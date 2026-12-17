@@ -21,10 +21,11 @@ function uriSeason(){
   if (m <= 8) return { fall: ["🫧"], prop: "🌻", line: "あついぷぎ…かき氷たべたいな" };
   return { fall: ["🍁", "🍂"], prop: "🍄", line: "秋はおいしいものいっぱいぷぎ！" };
 }
+/* 季節のふってくるもの（もりの空に出す） */
 function uriDecoHtml(){
   const s = uriSeason();
   const parts = Array.from({ length: 7 }, (_, i) => `<span class="ufall" style="left:${(i * 14 + 4) % 96}%;animation-delay:${(i * 1.3) % 5}s;animation-duration:${6 + (i % 3) * 1.5}s">${s.fall[i % s.fall.length]}</span>`).join("");
-  return `<div class="udeco">${parts}</div><span class="uprop">${s.prop}</span>`;
+  return `<div class="udeco">${parts}</div>`;
 }
 
 /* ---------- ふたりそろってごはん ---------- */
@@ -750,48 +751,3 @@ async function gameEnd(){
   } catch (e) { toast("記録を保存できませんでした（" + (e.code || e.message) + "）"); }
 }
 function gameClose(){ if (G) G.run = false; G = null; closeSheet(); render(); }
-
-/* ---------- うりぼーメニュー ---------- */
-function viewUri(){
-  if (S.needRules) return `<div class="card"><p class="muted">うりぼーを使うには、Firebaseのルール更新が必要です</p></div>`;
-  uriSouvCheck();
-  const mi = gameInfo(me()), left = Math.max(0, GAME_REWARD_N - mi.plays), ji = jumpInfo(me()), w = Object.values(uw()).map(itemOf).filter(Boolean), r = roomNow();
-  const nR = ["deco", "fl", "fr", "rug"].filter(k => r[k]).length, u = uriState();
-  const tile = (ic, bg, n, sub, act, badge, off) => `<div class="tile ${off ? "off" : ""}" ${act}>${badge ? `<span class="badge">${badge}</span>` : ""}<div class="ic" style="background:${bg}">${ic}</div><b>${n}</b><small>${sub}</small></div>`;
-  return `<div class="utab">${uriHtml()}</div>
-  <div class="tiles">
-    ${tile("🎀", "var(--pink-l)", "きせかえ", w.length ? w.map(x => x.e).join("") + " つけてる" : "もちもの・おみせ", `data-a="wardrobeHave"`)}
-    ${tile("🏠", "var(--butter-l)", "おへや", nR ? `家具 ${nR}こ おいてる` : "家具・かべがみ", `data-a="roomOpen"`)}
-    ${tile("🧸", "#fdecea", "あそぶ", dOn("toy") ? toyTileSub() : dailyOffSub("toy"), `data-a="toysOpen"`, dOn("toy") && TOYS.some(t => toyOwned(t.id)) && !playedToday(me()) ? "!" : "", !dOn("toy"))}
-    ${tile("📖", "var(--lav-l)", "成長アルバム", `${u.st + 1} / ${ust().length} だんかい`, `data-a="albumOpen"`)}
-  </div>
-  <div class="lbl2">ミニゲーム（どんぐりがもらえる）</div>
-  <div class="tiles">
-    ${tile(AC, "#f4ead9", "どんぐり拾い", !left ? `きょうは${mi.last ?? 0}こ拾ったよ` : dOn("game") ? "きょうのお楽しみ" : dailyOffSub("game"), `data-a="gameOpen"`, left && dOn("game") ? "!" : "", left && !dOn("game"))}
-    ${tile("🦘", "var(--mint-l)", "うりぼージャンプ", ji.plays ? `きょうは${ji.last ?? 0}ことったよ` : dOn("jump") ? "きょうのお楽しみ" : dailyOffSub("jump"), `data-a="jumpOpen"`, ji.plays || !dOn("jump") ? "" : "!", !ji.plays && !dOn("jump"))}
-  </div>
-  <div class="lbl2">どんぐりをつかう</div>
-  <div class="tiles">
-    ${tile("🎒", "var(--mint-l)", "おつかい", otsuTileSub(), `data-a="otsuOpen"`, otsuBadge(), otsuOffNow())}
-    ${tile("🍰", "var(--peach-l)", "おやつやさん", snkToday(me()) ? `きょうは${snackOf(snkToday(me())).e}をあげたよ` : dOn("snack") ? "きょうのお楽しみ" : dailyOffSub("snack"), `data-a="snackOpen"`, "", !snkToday(me()) && !dOn("snack"))}
-    ${tile("💊", "#fbeef6", "どんぐりガチャ", dOn("gacha") ? `きょうのお楽しみ ・ ${gachaHave()} / ${gachaPool().length}` : dailyOffSub("gacha"), `data-a="gachaOpen"`, "", !dOn("gacha"))}
-    ${tile("💌", "var(--butter-l)", "えはがき", `${cardsHave()} / ${OTSU_SPOTS.length} まい あつめた`, `data-a="cardsOpen"`)}
-  </div>`;
-}
-/* ホーム用の小さいうりぼー */
-function uriMiniHtml(){
-  if (S.needRules) return "";
-  const u = uriState(), nIn = lettersIn().length;
-  const say = nIn ? "おてがみあずかってるぷぎ！" : u.mood === "sleep" ? "すやすや…" : uriSpecial() ? uriSeason().line : u.mood === "sad" ? "さみしかったぷぎ…" : !u.fedMe ? "おなかすいたぷぎ〜" : "ぷぎっ！";
-  return `<div class="card uricard umini" data-a="tab" data-v="uri">
-    <div class="umrow">
-      <div class="ustage" id="ustage"><div class="uri s${u.st} ${u.mood === "sleep" ? "sleep" : "idle"}" id="uri">${uriSvg(u.st, u.mood, uw())}</div></div>
-      <div class="main"><div class="uhead"><b class="nm">${esc(uriName())}</b><span class="tag lav">${esc(ust()[u.st][1])}</span></div>
-        <div class="umsay" id="ububble">${esc(S.uriSay || say)}</div>
-        <div class="ubar"><span>げんき</span><div class="tr"><i style="width:${u.energy}%"></i></div></div>
-      </div><span class="go">›</span>
-    </div>
-    <div class="umfed">${[me(), partnerUid()].filter(Boolean).map(id => `<span>🍠 ${esc(nameOf(id))} ${S.pet?.feeds?.[id]?.last === today() ? "✅" : "…"}</span>`).join("")}</div>
-  </div>`;
-}
-

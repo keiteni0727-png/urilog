@@ -242,25 +242,6 @@ function uriLines(u){
   L.push(...uriMoreLines(u), ...otsuLines());
   return L;
 }
-function uriHtml(){
-  if (S.needRules) return "";
-  const u = uriState(), pu = partnerUid();
-  const pct = u.next ? Math.round((u.xp - u.cur) / (u.next - u.cur) * 100) : 100;
-  uriCoopFx();
-  return `<div class="card uricard" id="uricard">
-    <div class="uhead"><button class="nm" data-a="uriName">${esc(uriName())} ✎</button><span class="tag lav">${esc(ust()[u.st][1])}</span><span class="uacorn">${AC} ${S.pet?.acorns || 0}こ</span></div>
-    ${uriSeason().ban ? `<div class="uban">${esc(uriSeason().ban)}</div>` : ""}
-    <div class="ustage ${roomNow().fl ? "hasfl" : ""}" id="ustage"><div class="uroom">${roomSvg()}</div>${uriDecoHtml()}<div class="ububble" id="ububble">${esc(S.uriSay || (lettersIn().length ? "おてがみあずかってるぷぎ！" : u.mood === "sleep" ? "すやすや…" : uriSpecial() ? uriSeason().line : u.st === 0 && u.xp < 5 ? "ぷぃ…（うまれたて）" : u.mood === "sad" ? "さみしかったぷぎ…" : !u.fedMe ? "おなかすいたぷぎ〜" : "ぷぎっ！"))}</div>
-      <div class="uri s${u.st} ${u.mood === "sleep" ? "sleep" : "idle"}" id="uri" data-a="uriTap">${uriSvg(u.st, u.mood, uw())}</div></div>
-    <div class="ubars">
-      <div class="ubar"><span>げんき</span><div class="tr"><i style="width:${u.energy}%"></i></div><em>${u.energy}%</em></div>
-      <div class="ubar"><span>せいちょう</span><div class="tr"><i class="g" style="width:${pct}%"></i></div><em>${u.next ? `あと${u.next - u.xp}` : "MAX"}</em></div>
-    </div>
-    ${u.fedMe ? `<button class="btn ghost block" disabled>🍠 きょうはごはんをあげたよ</button>` : `<button class="btn block" data-a="uriFeed">🍠 ごはんをあげる</button>`}
-    ${pu ? `<div class="ufed"><span>${esc(nameOf(me()))} ${u.fedMe ? "✅" : "…"}</span><span>${esc(nameOf(pu))} ${u.fedHim ? "✅" : "…"}</span></div>` : ""}
-    ${pu ? (() => { const c = coopNow(); return `<div class="ucoop">${c.total ? `🤝 ふたりそろってごはん${c.streak ? ` ・ れんぞく<b>${c.streak}</b>日` : ""} ・ これまで${c.total}日${c.todayDone ? " 💞" : ""}` : "🤝 ふたりとも同じ日にごはんをあげるとボーナス！"}</div>`; })() : ""}
-  </div>`;
-}
 function uriFx(emoji, n = 5){
   const stg = document.getElementById("ustage"); if (!stg) return;
   for (let i = 0; i < n; i++) { const f = document.createElement("span"); f.className = "ufx"; f.textContent = Array.isArray(emoji) ? emoji[i % emoji.length] : emoji; f.style.left = (30 + Math.random() * 40) + "%"; f.style.bottom = (40 + Math.random() * 40) + "px"; f.style.animationDelay = (i * 0.08) + "s"; stg.appendChild(f); setTimeout(() => f.remove(), 1500); }

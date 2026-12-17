@@ -13,35 +13,33 @@ function render(){
   if (qkeep) { const n = document.querySelector(".qaform textarea"); if (n) { n.value = qkeep.v; if (qkeep.f) n.focus(); } }
 }
 function renderMain(){
-  const paired = isPaired();
-  const title = S.tab === "home" ? "きょう" : isOd() ? "おでかけ" : S.tab === "futari" ? "ふたり" : "ウリ";
-  $app.innerHTML = `
+  if (S.tab === "home") S.tab = "uri";
+  const paired = isPaired(), world = isWorld();
+  document.body.classList.toggle("inworld", world);
+  const title = isOd() ? "おでかけ" : "ふたり";
+  $app.innerHTML = world ? `<div id="view">${view()}</div>` : `
   <header class="top hd2">
-    <div class="ttl">${S.tab === "home" ? `<small>${esc(fmtShort(today()))}</small>` : ""}<h1>${title}</h1></div>
-    ${S.tab === "home" ? `<span class="status ${paired ? "" : "wait"}">${paired ? `${esc(nameOf(me()))} ♡ ${esc(nameOf(partnerUid()))}` : "招待待ち"}</span>` : ""}
+    <div class="ttl"><h1>${title}</h1></div>
+    ${S.tab === "futari" ? `<span class="status ${paired ? "" : "wait"}">${paired ? `${esc(nameOf(me()))} ♡ ${esc(nameOf(partnerUid()))}` : "招待待ち"}</span>` : ""}
     <button class="iconbtn" data-a="settings" aria-label="設定">${IC.gear}</button>
   </header>
   ${paired ? "" : `<div class="card invite"><span class="deco">💌</span><h2>恋人を招待しよう</h2><p>${S.room.partnerEmail ? `${esc(S.room.partnerEmail)} の登録を待っています。` : "恋人のメールアドレスを登録すると、ふたりで同じリストが使えます。"}</p><button class="btn sm" data-a="invite">${S.room.partnerEmail ? "招待の確認・送り直し" : "恋人のメールアドレスを登録"}</button></div>`}
   <div id="view">${view()}</div>`;
-  const tabs = [
-    ["home", IC.home, "きょう", 0, "", S.tab === "home"],
-    ["od", IC.list, "おでかけ", S.tab === "memo" ? 0 : notesNew().length, "NEW", isOd()],
-    ["futari", IC.heart, "ふたり", S.needRules ? 0 : futariBadge(), "", S.tab === "futari"],
-    ["uri", IC.uri, "ウリ", 0, "", S.tab === "uri"]
-  ];
   $nav.innerHTML = `
   ${S.tab === "list" ? `<button class="fab" data-a="add" aria-label="候補を追加">${IC.plus}</button>` : ""}
   ${S.tab === "cal" ? `<button class="fab" data-a="dateAdd" aria-label="予定を追加">${IC.plus}</button>` : ""}
-  <nav class="tabs"><div class="in2">${tabs.map(([id, ic, n, c, lbl, on]) => `<button class="${on ? "on" : ""}" data-a="tab" data-v="${id}">${ic}<span>${n}${c ? `<span class="n">${lbl || c}</span>` : ""}</span></button>`).join("")}</div></nav>`;
+  ${navHtml()}`;
   const q = document.getElementById("q");
   if (q) q.oninput = () => { S.q = q.value; document.getElementById("plist").innerHTML = listHtml(filtered()); document.getElementById("cnt").textContent = filtered().length + "件"; };
 }
 
 function view(){
-  if (S.tab === "home") return viewHome();
+  if (S.tab === "mori") return viewMori();
+  if (S.tab === "hiroba") return viewHiroba();
+  if (S.tab === "shop") return viewShop();
   if (S.tab === "memo") { const h = odSeg() + viewMemo(); markNotesSeen(); return h; }
   if (S.tab === "cal") return odSeg() + viewCal();
-  if (S.tab === "uri") return viewUri();
+  if (S.tab === "uri") return viewOuchi();
   if (S.tab === "futari") return viewFutari();
   return viewList();
 }
@@ -116,9 +114,6 @@ function whoOk(p){
 }
 
 /* =============== ホーム =============== */
-function viewHome(){
-  return `${uriMiniHtml()}${dailyHtml()}${noticeHtml()}${S.extraErr ? "" : statRowHtml()}${dOn("qa") ? qaHtml() : ""}`;
-}
 
 /* =============== 新しいメニュー構成（きょう・おでかけ・ふたり・ウリ） =============== */
 const OD_TABS = ["cal", "memo", "list"];
@@ -190,9 +185,7 @@ function viewFutari(){
   const tkN = tkGot().filter(x => x.status === "new").length, tkB = tkGave().filter(x => x.status === "used").length + tkGot().filter(x => x.status === "new" && (x.at || 0) > tkSeenAt()).length;
   const qW = pu ? QSETS.filter(x => qDone(x.id, pu) && !qDone(x.id, me())).length : 0, qD = pu ? QSETS.filter(x => qDone(x.id, pu) && qDone(x.id, me())).length : 0;
   const nAnniv = (since ? 1 : 0) + annivs().length;
-  return `<div class="card fstrip" data-a="${since ? "annivs" : "since"}"><span class="e">💞</span>
-      <div class="m">${since && dayDiff(since, t) >= 0 ? `<small>付き合って</small><b>${dayDiff(since, t) + 1}<small>日目</small></b>` : `<small>付き合った日</small><b style="font-size:16px">登録する ＋</b>`}</div>
-      <div class="r"><small>次の記念日</small><b>${esc(annivNextText())}</b></div></div>
+  return `${S.extraErr ? "" : statRowHtml()}
     <div class="lbl2">まいにち</div>
     ${dOn("qa") ? qaHtml() : `<div class="card qoff"><span>💭 今日の質問はおやすみ ・ 次は${dailyNext("qa")}</span><button class="linkbtn" data-a="qaHist">これまでの質問 ›</button></div>`}
     <div class="tiles">${tile("🎋", "#fdecea", "おみくじ", omiOpened(me()) ? `きょうは <b class="omt">${o.total}</b>` : dOn("omi") ? "きょうのお楽しみ" : dailyOffSub("omi"), `data-a="omikuji"`, "", !dOn("omi") && !omiOpened(me()))}
