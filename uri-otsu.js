@@ -24,7 +24,9 @@ const spotOf = id => OTSU_SPOTS.find(x => x.id === id);
 const otsuOf = uid => S.pet?.otsu?.[uid] || null;
 const otsuAway = o => !!o && !o.done && Date.now() < o.back;
 const otsuBack = o => !!o && !o.done && Date.now() >= o.back;
-const otsuCanGo = () => { const o = otsuOf(me()); return !o || (o.done && o.day !== today()); };
+const otsuCanGo = () => { const o = otsuOf(me()); return dOn("otsu") && (!o || (o.done && o.day !== today())); };
+/* おつかいがおやすみの日（おつかい中・かえってきたのは受け取れる） */
+const otsuOffNow = () => { const o = otsuOf(me()); return !dOn("otsu") && !otsuAway(o) && !otsuBack(o) && o?.day !== today(); };
 const otsuRare = (tip, bonus) => Math.min(.9, OTSU_BASE + (OTSU_TIP_UP[tip] || 0) + (bonus ? OTSU_DATE_UP : 0));
 const cardsHave = () => OTSU_SPOTS.filter(x => S.pet?.cards?.[x.id]).length;
 function fmtLeft(ms){ const m = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(m / 60); return h ? `${h}時間${m % 60 ? `${m % 60}分` : ""}` : `${m}分`; }
@@ -51,6 +53,7 @@ function otsuTileSub(){
   if (otsuAway(o)) return `${o.dest.e} おつかい中 ・ あと${fmtLeft(o.back - Date.now())}`;
   if (otsuBack(o)) return "かえってきたよ！";
   if (o?.done && o.day === today()) return "きょうはおわり ・ またあした";
+  if (!dOn("otsu")) return dailyOffSub("otsu");
   return "1日1回 ・ おみやげをもってくるよ";
 }
 const otsuBadge = () => otsuCanGo() ? "!" : "";

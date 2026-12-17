@@ -14,6 +14,7 @@ const SHELL = [
   "couple.js",
   "quiz.js",
   "sheets.js",
+  "daily.js",
   "events.js",
   "boot.js",
   "manifest.json",

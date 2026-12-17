@@ -292,6 +292,7 @@ function uqToday(){
 const uqMine = uid => { const r = S.pet?.uq?.[uid]; return r && r.d === today() ? r : null; };
 function qzTileSub(){
   if (sqWaiting()) return `${esc(pName())}のクイズがとどいたよ`;
+  if (!dOn("uq") && !uqMine(me())) return "うりぼークイズはきょうはおやすみ";
   return uqMine(me()) ? (uqMine(me()).ok ? "きょうのうりぼークイズ 正解！" : "きょうのうりぼークイズ ざんねん") : "きょうのうりぼークイズはまだ";
 }
 function openQz(v){ S.qz2 = v || { v: "hub" }; if (!$layer.querySelector('.sheet[data-k="qz"]')) S.qzLastV = null; renderQz(); }
@@ -304,14 +305,14 @@ function renderQz(){
 function qzHubHtml(){
   const pu = partnerUid(), mine = sqDoc(me()), his = pu ? sqDoc(pu) : null, U = uqToday(), um = uqMine(me()), hm = pu ? uqMine(pu) : null;
   const mScore = mine && pu ? sqScore(mine, pu) : null, hScore = his ? sqScore(his, me()) : null;
-  return `<div class="qzc uq">
+  return `${!dOn("uq") && !um ? `<div class="qzc uq"><div class="qzh">🐗 きょうのうりぼークイズ<span class="muted">おやすみ ・ 次は${dailyNext("uq")}</span></div></div>` : `<div class="qzc uq">
       <div class="qzh">🐗 きょうのうりぼークイズ<span class="muted">正解でどんぐり3こ</span></div>
       <div class="qzq">${esc(U.q)}</div>
       ${um ? `<div class="qzopts">${U.o.map(o => `<div class="qzo ${o === U.ans ? "ok" : o === um.p ? "ng" : "dim"}">${o === U.ans ? "⭕ " : o === um.p ? "❌ " : ""}${esc(o)}</div>`).join("")}</div>
         <div class="qznote">${um.ok ? "🎉 せいかい！" : "ざんねん…"} ${esc(U.note)}</div>`
         : `<div class="qzopts">${U.o.map((o, k) => `<button class="qzo" data-a="uqPick" data-v="${k}">${esc(o)}</button>`).join("")}</div>`}
       ${pu ? `<div class="qzwho">${esc(pName())}：${hm ? (um ? (hm.ok ? "⭕ 正解" : "❌ ざんねん") : "答えたよ（答えると見られる）") : "まだ答えてないよ"}</div>` : ""}
-    </div>
+    </div>`}
     <div class="qzh2">🙋 じぶんクイズ</div>
     <p class="muted" style="margin:-4px 4px 8px;font-size:12px">自分についての4択クイズを作って、${esc(pName())}に出題しよう</p>
     <div class="qzc">
@@ -394,7 +395,7 @@ function sqResHtml(owner){
   ${d.q.map((q, i) => `<div class="sqres ${a.p[i] === q.a ? "ok" : "ng"}"><div class="t">${a.p[i] === q.a ? "⭕" : "❌"} Q${i + 1}. ${esc(q.t)}</div><div class="s">こたえ：<b>${esc(q.o[q.a])}</b>${a.p[i] !== q.a ? `　（えらんだのは「${esc(q.o[a.p[i]] ?? "")}」）` : ""}</div></div>`).join("")}`;
 }
 async function uqPick(k){
-  if (uqMine(me())) return;
+  if (uqMine(me()) || !dailyGate("uq")) return;
   const U = uqToday(), p = U.o[k], ok = p === U.ans, rec = { d: today(), p, ok };
   S.pet = { ...(S.pet || {}), uq: { ...(S.pet?.uq || {}), [me()]: rec }, acorns: (S.pet?.acorns || 0) + (ok ? 3 : 0) };
   renderQz(); render();

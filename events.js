@@ -60,7 +60,7 @@ document.addEventListener("click", async ev => {
     case "rmSlot": S.rSlot = el.dataset.v; openRoomShop(); break;
     case "rmBuy": roomBuy(id); break;
     case "rmPlace": roomPlace(id); break;
-    case "omikuji": openOmikuji(); break;
+    case "omikuji": if (omiOpened(me()) || dailyGate("omi")) openOmikuji(); break;
     case "uriWear": uriWear(id); break;
     case "letterNew": openLetterNew(); break;
     case "letterGet": letterDeliver(true); break;
@@ -69,13 +69,14 @@ document.addEventListener("click", async ev => {
     case "letters": openLetters(); break;
     case "lTab": openLetters(el.dataset.v); break;
     case "letterDel": if (!await askConfirm("おてがみを消しますか？", "送ったおてがみを消します。まだ届いていなければ、相手には届かなくなります。")) break; try { await deleteDoc(doc(db, "rooms", S.roomId, "letters", id)); toast("消しました"); } catch (e) { toast("消せませんでした（" + (e.code || e.message) + "）"); } break;
-    case "gameOpen": openGame(); break;
-    case "otsuOpen": openOtsu(); break;
-    case "toysOpen": openToys(); break;
+    case "gameOpen": if (gameInfo(me()).plays || dailyGate("game")) openGame(); break;
+    case "otsuOpen": if (otsuOffNow()) dailyOff("otsu"); else openOtsu(); break;
+    case "dailyGo": dailyGo(el.dataset.v); break;
+    case "toysOpen": if (dailyGate("toy")) openToys(); break;
     case "toyBuy": toyBuy(id); break;
     case "toyPlay": toyPlay(id); break;
     case "bubPop": bubPop(el); break;
-    case "jumpOpen": openJump(); break;
+    case "jumpOpen": if (jumpInfo(me()).plays || dailyGate("jump")) openJump(); break;
     case "jumpStart": jumpStart(); break;
     case "jumpClose": jumpClose(); break;
     case "otsuDest": (S.otsuSel ||= { d: null, tip: 0 }).d = el.dataset.v; openOtsu(); break;
@@ -84,7 +85,7 @@ document.addEventListener("click", async ev => {
     case "otsuDone": closeSheet(); render(); setTimeout(otsuCheck, 400); break;
     case "cardsOpen": openCards(); break;
     case "cardView": openCards(el.dataset.v); break;
-    case "snackOpen": openSnack(); break;
+    case "snackOpen": if (snkToday(me()) || dailyGate("snack")) openSnack(); break;
     case "snackBuy": snackBuy(id); break;
     case "gachaOpen": openGacha(); break;
     case "gTier": if (!gBusy) { S.gTier = +el.dataset.v; openGacha(); } break;
@@ -250,6 +251,7 @@ document.addEventListener("input", ev => {
 });
 document.addEventListener("submit", async ev => {
   const qf = ev.target.closest(".qaform");
+  if (qf && !dOn("qa")) { ev.preventDefault(); dailyOff("qa"); return; }
   if (qf) {
     ev.preventDefault(); const b = qf.querySelector("button:not([type=button])"); b.disabled = true;
     try { await saveQa(qf.t.value); } catch (e) { toast(e.code === "permission-denied" ? "答えられませんでした。Firebaseのルール更新が必要です" : "答えられませんでした（" + (e.code || e.message) + "）"); b.disabled = false; }

@@ -757,23 +757,23 @@ function viewUri(){
   uriSouvCheck();
   const mi = gameInfo(me()), left = Math.max(0, GAME_REWARD_N - mi.plays), ji = jumpInfo(me()), w = Object.values(uw()).map(itemOf).filter(Boolean), r = roomNow();
   const nR = ["deco", "fl", "fr", "rug"].filter(k => r[k]).length, u = uriState();
-  const tile = (ic, bg, n, sub, act, badge) => `<div class="tile" ${act}>${badge ? `<span class="badge">${badge}</span>` : ""}<div class="ic" style="background:${bg}">${ic}</div><b>${n}</b><small>${sub}</small></div>`;
+  const tile = (ic, bg, n, sub, act, badge, off) => `<div class="tile ${off ? "off" : ""}" ${act}>${badge ? `<span class="badge">${badge}</span>` : ""}<div class="ic" style="background:${bg}">${ic}</div><b>${n}</b><small>${sub}</small></div>`;
   return `<div class="utab">${uriHtml()}</div>
   <div class="tiles">
     ${tile("🎀", "var(--pink-l)", "きせかえ", w.length ? w.map(x => x.e).join("") + " つけてる" : "もちもの・おみせ", `data-a="wardrobeHave"`)}
     ${tile("🏠", "var(--butter-l)", "おへや", nR ? `家具 ${nR}こ おいてる` : "家具・かべがみ", `data-a="roomOpen"`)}
-    ${tile("🧸", "#fdecea", "あそぶ", toyTileSub(), `data-a="toysOpen"`, TOYS.some(t => toyOwned(t.id)) && !playedToday(me()) ? "!" : "")}
+    ${tile("🧸", "#fdecea", "あそぶ", dOn("toy") ? toyTileSub() : dailyOffSub("toy"), `data-a="toysOpen"`, dOn("toy") && TOYS.some(t => toyOwned(t.id)) && !playedToday(me()) ? "!" : "", !dOn("toy"))}
     ${tile("📖", "var(--lav-l)", "成長アルバム", `${u.st + 1} / ${ust().length} だんかい`, `data-a="albumOpen"`)}
   </div>
   <div class="lbl2">ミニゲーム（どんぐりがもらえる）</div>
   <div class="tiles">
-    ${tile(AC, "#f4ead9", "どんぐり拾い", left ? "きょうはまだ ・ 1日1回" : `きょうは${mi.last ?? 0}こ拾ったよ`, `data-a="gameOpen"`, left ? "!" : "")}
-    ${tile("🦘", "var(--mint-l)", "うりぼージャンプ", ji.plays ? `きょうは${ji.last ?? 0}ことったよ` : "きょうはまだ ・ 1日1回", `data-a="jumpOpen"`, ji.plays ? "" : "!")}
+    ${tile(AC, "#f4ead9", "どんぐり拾い", !left ? `きょうは${mi.last ?? 0}こ拾ったよ` : dOn("game") ? "きょうのお楽しみ" : dailyOffSub("game"), `data-a="gameOpen"`, left && dOn("game") ? "!" : "", left && !dOn("game"))}
+    ${tile("🦘", "var(--mint-l)", "うりぼージャンプ", ji.plays ? `きょうは${ji.last ?? 0}ことったよ` : dOn("jump") ? "きょうのお楽しみ" : dailyOffSub("jump"), `data-a="jumpOpen"`, ji.plays || !dOn("jump") ? "" : "!", !ji.plays && !dOn("jump"))}
   </div>
   <div class="lbl2">どんぐりをつかう</div>
   <div class="tiles">
-    ${tile("🎒", "var(--mint-l)", "おつかい", otsuTileSub(), `data-a="otsuOpen"`, otsuBadge())}
-    ${tile("🍰", "var(--peach-l)", "おやつやさん", snkToday(me()) ? `きょうは${snackOf(snkToday(me())).e}をあげたよ` : "せいちょうポイントアップ ・ 1日1回", `data-a="snackOpen"`)}
+    ${tile("🎒", "var(--mint-l)", "おつかい", otsuTileSub(), `data-a="otsuOpen"`, otsuBadge(), otsuOffNow())}
+    ${tile("🍰", "var(--peach-l)", "おやつやさん", snkToday(me()) ? `きょうは${snackOf(snkToday(me())).e}をあげたよ` : dOn("snack") ? "きょうのお楽しみ" : dailyOffSub("snack"), `data-a="snackOpen"`, "", !snkToday(me()) && !dOn("snack"))}
     ${tile("💊", "#fbeef6", "どんぐりガチャ", `ノーマル・レア・超レア ・ ${gachaHave()} / ${gachaPool().length}`, `data-a="gachaOpen"`)}
     ${tile("💌", "var(--butter-l)", "えはがき", `${cardsHave()} / ${OTSU_SPOTS.length} まい あつめた`, `data-a="cardsOpen"`)}
   </div>`;

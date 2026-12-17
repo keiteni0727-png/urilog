@@ -9,6 +9,7 @@ function render(){
   renderMain();
   uriCheckEvolve();
   otsuCheck();
+  dailyCheck();
   if (qkeep) { const n = document.querySelector(".qaform textarea"); if (n) { n.value = qkeep.v; if (qkeep.f) n.focus(); } }
 }
 function renderMain(){
@@ -116,7 +117,7 @@ function whoOk(p){
 
 /* =============== ホーム =============== */
 function viewHome(){
-  return `${uriMiniHtml()}${noticeHtml()}${S.extraErr ? "" : statRowHtml()}${qaHtml()}`;
+  return `${uriMiniHtml()}${dailyHtml()}${noticeHtml()}${S.extraErr ? "" : statRowHtml()}${dOn("qa") ? qaHtml() : ""}`;
 }
 
 /* =============== 新しいメニュー構成（きょう・おでかけ・ふたり・ウリ） =============== */
@@ -184,7 +185,7 @@ function statRowHtml(){
 function viewFutari(){
   if (S.needRules) return rulesNote("ふたりの機能");
   const pu = partnerUid(), since = S.room?.since, t = today();
-  const tile = (ic, bg, n, sub, act, badge) => `<div class="tile" ${act}>${badge ? `<span class="badge">${badge}</span>` : ""}<div class="ic" style="background:${bg}">${ic}</div><b>${n}</b><small>${sub}</small></div>`;
+  const tile = (ic, bg, n, sub, act, badge, off) => `<div class="tile ${off ? "off" : ""}" ${act}>${badge ? `<span class="badge">${badge}</span>` : ""}<div class="ic" style="background:${bg}">${ic}</div><b>${n}</b><small>${sub}</small></div>`;
   const o = omikuji(t), nIn = lettersIn().length, lastOut = S.letters.find(l => l.from === me());
   const tkN = tkGot().filter(x => x.status === "new").length, tkB = tkGave().filter(x => x.status === "used").length + tkGot().filter(x => x.status === "new" && (x.at || 0) > tkSeenAt()).length;
   const qW = pu ? QSETS.filter(x => qDone(x.id, pu) && !qDone(x.id, me())).length : 0, qD = pu ? QSETS.filter(x => qDone(x.id, pu) && qDone(x.id, me())).length : 0;
@@ -193,8 +194,8 @@ function viewFutari(){
       <div class="m">${since && dayDiff(since, t) >= 0 ? `<small>付き合って</small><b>${dayDiff(since, t) + 1}<small>日目</small></b>` : `<small>付き合った日</small><b style="font-size:16px">登録する ＋</b>`}</div>
       <div class="r"><small>次の記念日</small><b>${esc(annivNextText())}</b></div></div>
     <div class="lbl2">まいにち</div>
-    ${qaHtml()}
-    <div class="tiles">${tile("🎋", "#fdecea", "おみくじ", omiOpened(me()) ? `きょうは <b class="omt">${o.total}</b>` : "1日1回ひけるよ", `data-a="omikuji"`)}
+    ${dOn("qa") ? qaHtml() : `<div class="card qoff"><span>💭 今日の質問はおやすみ ・ 次は${dailyNext("qa")}</span><button class="linkbtn" data-a="qaHist">これまでの質問 ›</button></div>`}
+    <div class="tiles">${tile("🎋", "#fdecea", "おみくじ", omiOpened(me()) ? `きょうは <b class="omt">${o.total}</b>` : dOn("omi") ? "きょうのお楽しみ" : dailyOffSub("omi"), `data-a="omikuji"`, "", !dOn("omi") && !omiOpened(me()))}
       ${tile("🧩", "var(--mint-l)", "クイズ", qzTileSub(), `data-a="qz"`, sqWaiting() ? "!" : (uqMine(me()) ? "" : ""))}</div>
     <div class="lbl2">きもちを伝える</div>
     <div class="tiles">${tile("💌", "var(--pink-l)", "おてがみ", nIn ? `${nIn}通とどいてる` : lastOut ? (lastOut.read ? "さいごのは読んでくれたよ" : "とどけ中…") : `${esc(uriName())}が届けてくれるよ`, `data-a="letterHub"`, nIn)}

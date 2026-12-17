@@ -1,0 +1,81 @@
+"use strict";
+/* ウリログ：きょうのお楽しみ（日替わり）
+   ファイルの分け方：core.js（共通の道具・状態）→ 各機能 → events.js（ボタン）→ boot.js（Firebase につないで起動）
+   どのファイルの関数・変数も、ほかのファイルからそのまま使える（ふつうの <script> で順に読み込む）
+   ・ごはんは毎日。ほかの「1日1回」の遊びは、日付とルームで決まる3つだけがその日にできる（ふたりとも同じ）
+   ・出ない日の遊びは「おやすみ」（開けない）。おつかい中・かえってきたおつかいは受け取れる
+   ・3つぜんぶやると、ひとりずつ どんぐり +DAILY_AC・せいちょう +DAILY_XP（pet.dly） */
+const DAILY_N = 3, DAILY_AC = 10, DAILY_XP = 5;
+const DAILY = [
+  { id:"qa",    e:"💭", n:"今日の質問",     done: u => !!qaAns(today(), u) },
+  { id:"omi",   e:"🎋", n:"おみくじ",       done: u => omiOpened(u) },
+  { id:"uq",    e:"🧩", n:"うりぼークイズ", done: u => !!uqMine(u) },
+  { id:"toy",   e:"🧸", n:"あそぶ",         done: u => playedToday(u) },
+  { id:"game",  e:"🌰", n:"どんぐり拾い",   done: u => gameInfo(u).plays > 0 },
+  { id:"jump",  e:"🦘", n:"うりぼージャンプ", done: u => jumpInfo(u).plays > 0 },
+  { id:"otsu",  e:"🎒", n:"おつかい",       done: u => otsuOf(u)?.day === today() },
+  { id:"snack", e:"🍰", n:"おやつ",         done: u => !!snkToday(u) }
+];
+const dailyOf = id => DAILY.find(x => x.id === id);
+const dailyMemo = {};
+/* その日の3つ（並びは DAILY の順） */
+function dailyPicks(day){
+  day = day || today();
+  const k = (S.roomId || "") + ":" + day;
+  if (dailyMemo[k]) return dailyMemo[k];
+  const R = omiRand(k + ":daily"), a = DAILY.map(x => x.id);
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  const pick = a.slice(0, DAILY_N);
+  return (dailyMemo[k] = DAILY.map(x => x.id).filter(id => pick.includes(id)));
+}
+const dOn = id => dailyPicks().includes(id);
+/* 次にその遊びが出る日（「12/19（土）」） */
+function dailyNext(id){
+  const t = today();
+  for (let i = 1; i <= 30; i++) { const d = addDays(t, i); if (dailyPicks(d).includes(id)) return i === 1 ? "あした" : `${+d.slice(5, 7)}/${+d.slice(8, 10)}(${WD[wdOf(d)]})`; }
+  return "またこんど";
+}
+function dailyOff(id){ toast(`${dailyOf(id).n}はきょうはおやすみ。${dailyNext(id)}にまたね`); }
+/* 遊びを開く前に呼ぶ：おやすみの日は false */
+function dailyGate(id){ if (dOn(id)) return true; dailyOff(id); return false; }
+const dailyDone = (uid, day) => S.pet?.dly?.[uid]?.last === (day || today());
+/* タイルの小さい字：おやすみの日 */
+const dailyOffSub = id => `おやすみ ・ 次は${dailyNext(id)}`;
+
+/* ホームの「きょうのお楽しみ」 */
+function dailyHtml(){
+  if (S.needRules) return "";
+  const u = uriState(), pk = dailyPicks(), n = pk.filter(id => dailyOf(id).done(me())).length, all = dailyDone(me());
+  const row = (e, nm, sub, ok, act) => `<div class="drow ${ok ? "ok" : ""}" ${act}><span class="de">${e}</span><div class="t"><b>${nm}</b><small>${sub}</small></div>${ok ? `<span class="dck">✓</span>` : `<span class="go">›</span>`}</div>`;
+  return `<div class="card daily">
+    <h2>🌱 きょうのお楽しみ<span class="dn">${n} / ${DAILY_N}</span></h2>
+    ${row("🍠", "ごはん", "まいにち", u.fedMe, `data-a="tab" data-v="uri"`)}
+    ${pk.map(id => { const x = dailyOf(id), ok = x.done(me()); return row(x.e, x.n, dailySub(id), ok, `data-a="dailyGo" data-v="${id}"`); }).join("")}
+    <div class="dfoot ${all ? "on" : ""}">${all ? `🎉 きょうはぜんぶできた！ ${AC}+${DAILY_AC}・せいちょう+${DAILY_XP}` : `3つぜんぶで ${AC}+${DAILY_AC}・せいちょう+${DAILY_XP}`}</div>
+  </div>`;
+}
+function dailySub(id){
+  const pu = partnerUid(), x = dailyOf(id), his = pu && x.done(pu) ? `${esc(pName())}はやったよ` : "";
+  if (id === "otsu") { const o = otsuOf(me()); if (otsuAway(o)) return `おつかい中 ・ あと${fmtLeft(o.back - Date.now())}`; if (otsuBack(o)) return "かえってきたよ！"; }
+  if (id === "toy" && !TOYS.some(t => toyOwned(t.id))) return "おもちゃをかってあそぼう";
+  if (id === "snack" && !snkToday(me())) return `${AC}${SNACKS[0].p}から`;
+  return his || (x.done(me()) ? "できた" : "まだ");
+}
+function dailyGo(id){
+  if (id === "qa") { document.querySelector(".qday")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  ({ omi: openOmikuji, uq: () => openQz(), toy: openToys, game: openGame, jump: openJump, otsu: openOtsu, snack: openSnack })[id]?.();
+}
+/* 3つぜんぶやったら、ごほうび（ひとりずつ・1日1回） */
+let dailyBusy = false;
+async function dailyCheck(){
+  if (dailyBusy || S.needRules || !S.pet || dailyDone(me())) return;
+  if (!dailyPicks().every(id => dailyOf(id).done(me()))) return;
+  dailyBusy = true;
+  const t = today(), now = Date.now(), cur = S.pet?.dly?.[me()] || {};
+  try {
+    await setDoc(petRef(), { dly: { [me()]: { last: t, at: now, n: increment(1) } }, acorns: increment(DAILY_AC) }, { merge: true });
+    S.pet = { ...(S.pet || {}), dly: { ...(S.pet?.dly || {}), [me()]: { last: t, at: now, n: (cur.n || 0) + 1 } }, acorns: (S.pet?.acorns || 0) + DAILY_AC };
+    toast(`🎉 きょうのお楽しみ、ぜんぶできた！どんぐり+${DAILY_AC}`);
+    render();
+  } catch (e) {} finally { dailyBusy = false; }
+}
