@@ -20,8 +20,10 @@ function navHtml(){
   return `<nav class="gnav"><div class="in">${tabs.map(([id, e, n, b, on]) => `<button class="${on ? "on" : ""}" data-a="tab" data-v="${id}"><span class="ic">${e}</span><b>${n}</b>${b ? `<i class="dot"></i>` : ""}</button>`).join("")}</div></nav>`;
 }
 /* 上の札（どんぐり・設定） */
-const wTop = () => `<div class="wtop"><div class="wpill">${AC}<b>${S.pet?.acorns || 0}</b></div><button class="wmenu" data-a="kiroku" aria-label="きろく帳">📖</button><button class="wmenu" data-a="settings" aria-label="設定">⚙︎</button></div>`;
+const wTop = () => `<div class="wtop"><div class="wpill">${AC}<b>${S.pet?.acorns || 0}</b></div><button class="wmenu" data-a="settings" aria-label="設定">⚙︎</button></div>`;
 
+/* 左上の名前（押すときろく帳。ランクの進み具合つき） */
+const wName = (u, pct) => `<div class="wname"><button class="wchip" data-a="kiroku">🐗 ${esc(uriName())}<small>${esc(ust()[u.st][1])}</small><i class="bar"><i style="width:${pct}%"></i></i></button></div>`;
 /* ---------- おうち：ななめ上から見た部屋 ---------- */
 const ISO = { T: [180, 120], R: [345, 205], B: [180, 290], L: [15, 205], up: 120 };
 const isoSlope = (ISO.R[1] - ISO.T[1]) / (ISO.R[0] - ISO.T[0]);
@@ -136,9 +138,9 @@ function roomEditBind(){
 /* うりぼーがいまほしいもの（吹き出し。押すとそのおせわ） */
 function uriWant(){
   const u = uriState();
-  if (u.mood === "sleep") return null;
   if (lettersIn().length) return { e: "💌", a: "letterGet" };
   if (!u.fedMe) return { e: "🍠", a: "feedGo" };
+  if (u.mood === "sleep") return null;
   if (dOn("toy") && TOYS.some(t => toyOwned(t.id)) && !playedToday(me())) return { e: "🧸", a: "toysOpen" };
   if (dOn("snack") && !snkToday(me())) return { e: "🍰", a: "snackOpen" };
   return null;
@@ -148,58 +150,45 @@ function viewOuchi(){
   uriSouvCheck(); uriCoopFx();
   const u = uriState(), want = uriWant();
   const pct = u.next ? Math.min(100, Math.round((u.xp - u.cur) / (u.next - u.cur) * 100)) : 100;
-  const pk = dailyPicks(), dn = pk.filter(id => dailyOf(id).done(me())).length;
   let an = null; try { an = annivOn(today())[0]; } catch (e) {}
   const say = S.uriSay || (u.mood === "sleep" ? "すやすや…" : an ? `きょうは${an.t}だね💕` : uriSpecial() ? uriSeason().line : u.mood === "sad" ? "さみしかったぷぎ…" : "");
   if (S.rEdit) return viewRoomEdit(u);
   return `<div class="scene ouchi">${wTop()}
-    <div class="wname"><button data-a="uriName">${esc(uriName())} ✎</button></div>
-    <div class="wsub">
-      <button class="wchip" data-a="albumOpen">🏅 ${esc(ust()[u.st][1])}<i class="bar"><i style="width:${pct}%"></i></i></button>
-      <button class="wchip ${dn >= DAILY_N ? "ok" : ""}" data-a="dailyOpen">📋 きょうのお楽しみ <b>${dn >= DAILY_N ? "✓" : `${dn}/${DAILY_N}`}</b></button>
-    </div>
+    ${wName(u, pct)}
     <div class="room" id="ustage">${isoRoomSvg()}
       <div class="uri s${u.st} ${u.mood === "sleep" ? "sleep" : "idle"}" id="uri" data-a="uriTap" style="${uriSpot()}">${uriSvg(u.st, u.mood, uw())}</div>
       <div class="ububble" id="ububble" ${say ? "" : "hidden"}>${esc(say)}</div>
       ${want ? `<button class="uwant" data-a="${want.a}">${want.e}</button>` : ""}
     </div>
-    <div class="wbig"><button class="big" data-a="osewa"><span>🍠</span>おせわ</button><button class="big" data-a="wardrobeHave"><span>🎀</span>きせかえ</button><button class="big wd" data-a="roomEdit"><span>🛏️</span>もようがえ</button></div>
+    <div class="wbig"><button class="big" data-a="roomEdit"><span>🎀</span>きせかえ・もようがえ</button></div>
   </div>`;
 }
 /* もようがえ中のおうち：下のトレイで ゆかの家具・かべがみ・ゆか・まど・かべかざり を選ぶ */
-const ETABS = [["free", "かぐ"], ["wall", "かべがみ"], ["floor", "ゆか"], ["win", "まど"], ["deco", "かざり"]];
+const ETABS = [["wear", "ふく"], ["free", "かぐ"], ["wall", "かべがみ"], ["floor", "ゆか"], ["win", "まど"], ["deco", "かざり"]];
+/* トレイのふく（もっているもの・押すとつける/はずす） */
+function wearCells(){
+  const u = uriState(), w = uw();
+  return UITEMS.filter(owned).map(it => `<button class="witem ritem ${w[it.s] === it.id ? "on" : ""}" data-a="uriWear" data-id="${it.id}"><div class="rth wth">${uriSvg(u.st, "happy", { [it.s]: it.id })}</div><b>${esc(it.n)}</b>${w[it.s] === it.id ? "<small>つけてる</small>" : ""}</button>`).join("")
+    + `<button class="witem ritem ebuy" data-a="wardrobeShop"><div class="rth">🎀</div><b>きせかえやさん</b><small>かいにいく</small></button>`;
+}
 function viewRoomEdit(u){
-  const pl = placeNow(), room = roomNow(), sel = S.rSel && pl[S.rSel] ? ritemOf(S.rSel) : null, tab = S.eTab || "free";
-  const own = RITEMS.filter(it => rOwned(it) && (tab === "free" ? isFreeItem(it) : it.s === tab));
+  const pl = placeNow(), room = roomNow(), sel = S.rSel && pl[S.rSel] ? ritemOf(S.rSel) : null, tab = S.eTab || "wear";
+  const own = tab === "wear" ? [] : RITEMS.filter(it => rOwned(it) && (tab === "free" ? isFreeItem(it) : it.s === tab));
   const cell = it => { const on = tab === "free" ? !!pl[it.id] : room[it.s] === it.id;
     return `<button class="witem ritem ${on ? "on" : ""} ${S.rSel === it.id ? "sel" : ""}" data-a="${tab === "free" ? (on ? "placeSel" : "placeAdd") : "rmPlace"}" data-id="${it.id}"><div class="rth">${roomThumb(it)}</div><b>${esc(it.n)}</b>${on ? `<small>${tab === "free" ? "おいてる" : "つかってる"}</small>` : ""}</button>`; };
   return `<div class="scene ouchi editing">${wTop()}
     <div class="wname"><span class="etag">🛏️ もようがえちゅう</span></div>
-    <div class="room edit" id="ustage">${isoRoomSvg()}</div>
+    <div class="room edit" id="ustage">${isoRoomSvg()}${tab === "wear" ? `<div class="uri s${u.st} idle" id="uri" style="${uriSpot()}">${uriSvg(u.st, "happy", uw())}</div>` : ""}</div>
     ${sel ? `<div class="esel"><b>${sel.e} ${esc(sel.n)}</b><button class="btn ghost sm" data-a="placeFlip">↔ むき</button><button class="btn ghost sm" data-a="placePut">しまう</button><button class="x" data-a="placeSel" aria-label="えらぶのをやめる">×</button></div>`
-      : `<p class="ehint">${tab === "free" ? "家具をドラッグして、すきなマスへ" : "えらぶと すぐかわるよ"}</p>`}
+      : `<p class="ehint">${tab === "free" ? "家具をドラッグして、すきなマスへ" : ""}</p>`}
     <div class="epanel">
       <div class="ehd"><div class="chips">${ETABS.map(([k, n]) => `<button class="chip ${tab === k ? "on" : ""}" data-a="eTab" data-v="${k}">${n}</button>`).join("")}</div><button class="btn sm" data-a="roomEditDone">できた</button></div>
-      <div class="eaway">${own.map(cell).join("")}<button class="witem ritem ebuy" data-a="roomOpen"><div class="rth">🛋️</div><b>かぐやさん</b><small>かいにいく</small></button></div>
+      <div class="eaway">${tab === "wear" ? wearCells() : own.map(cell).join("") + `<button class="witem ritem ebuy" data-a="roomOpen"><div class="rth">🛋️</div><b>かぐやさん</b><small>かいにいく</small></button>`}</div>
     </div>
   </div>`;
 }
-/* おせわ：ごはん（毎日）・おやつ・あそぶ（日替わり） */
-function openOsewa(){
-  const u = uriState();
-  const row = (e, n, sub, ok, act, off) => `<button class="drow ${ok ? "ok" : ""} ${off ? "off" : ""}" ${act}><span class="de">${e}</span><div class="t"><b>${n}</b><small>${sub}</small></div>${ok ? `<span class="dck">✓</span>` : off ? `<span class="offp">おやすみ</span>` : `<span class="go">›</span>`}</button>`;
-  const pu = partnerUid(), fed = id => S.pet?.feeds?.[id]?.last === today();
-  openSheetK("osewa", `<h3>🍠 おせわ<button class="x" data-a="close">×</button></h3>
-    ${pu ? `<div class="wfed">${[me(), pu].map(id => { const nm = nameOf(id); return `<span class="${fed(id) ? "ok" : ""}">🍠 ${esc(nm.length > 6 ? nm.slice(0, 6) + "…" : nm)} ${fed(id) ? "あげた" : "まだ"}</span>`; }).join("")}${coopNow().streak ? `<span>🤝 れんぞく${coopNow().streak}日</span>` : ""}</div>` : ""}
-    <div class="card daily" style="box-shadow:none;padding:0 4px">
-    ${row("🍠", "ごはん", u.fedMe ? "きょうはあげたよ" : "まいにち ・ せいちょう+3", u.fedMe, u.fedMe ? "" : `data-a="feedGo"`)}
-    ${row("🍰", "おやつ", dOn("snack") ? (snkToday(me()) ? "きょうはあげたよ" : "きょうのお楽しみ") : `次は ${dailyNext("snack")}`, !!snkToday(me()), `data-a="snackOpen"`, !dOn("snack") && !snkToday(me()))}
-    ${row("🧸", "あそぶ", dOn("toy") ? (playedToday(me()) ? "きょうはあそんだよ" : toyTileSub()) : `次は ${dailyNext("toy")}`, playedToday(me()), `data-a="toysOpen"`, !dOn("toy"))}
-    </div>`);
-}
 /* ごはん：シートを閉じて、部屋でごはんの演出 */
 function feedGo(){ closeSheet(); S.tab = "uri"; render(); const b = document.createElement("button"); setTimeout(() => uriFeed(b), 60); }
-function openDaily(){ openSheetK("daily", `<h3>📋 きょうのお楽しみ<button class="x" data-a="close">×</button></h3>${dailyHtml(true)}`); }
 /* きろく帳：アルバム・えはがき・ガチャ・おてがみ・今日の質問 */
 function openKiroku(){
   const row = (e, n, sub, act) => `<button class="drow" ${act}><span class="de">${e}</span><div class="t"><b>${n}</b><small>${sub}</small></div><span class="go">›</span></button>`;
@@ -248,14 +237,11 @@ function spotInfo(s){
   return { on: true, t: "", hot: true };
 }
 function viewHiroba(){
-  const all = SPOTS.map(s => ({ s, i: spotInfo(s) })), on = all.filter(x => x.i.on), off = all.filter(x => !x.i.on);
-  return `<div class="scene hiroba">${wTop()}<div class="htl">きょうあいているところ</div>
-    ${on.map(({ s, i }) => `<div class="spot">
-      <div class="rib" style="background:${s.c}">${s.n}</div>
-      <div class="pic" style="background:${s.bg}" data-a="${s.act}"><span>${s.e}</span></div>
-      <div class="sgo">${i.t ? `<span class="tag2">${i.t}</span>` : ""}<button class="gob ${i.hot ? "hot" : ""}" data-a="${s.act}">行く！</button></div>
-    </div>`).join("")}
-    ${off.length ? `<div class="hoff"><div class="lbl2">きょうはおやすみ</div>${off.map(({ s, i }) => `<button class="hrow" data-a="${s.act}"><span class="e" style="background:${s.bg}">${s.e}</span><b>${s.n}</b><small>${i.t}</small></button>`).join("")}</div>` : ""}
+  const pk = dailyPicks(), rest = SPOTS.filter(s => !pk.includes(s.id)).map(s => ({ s, i: spotInfo(s) }));
+  const row = ({ s, i }) => `<button class="hrow ${i.on ? "on" : ""}" data-a="${s.act}"><span class="e" style="background:${s.bg}">${s.e}</span><b>${s.n}</b><small>${i.t || ""}</small>${i.on ? `<span class="go">›</span>` : ""}</button>`;
+  return `<div class="scene hiroba">${wTop()}
+    <div class="hday">${dailyHtml()}</div>
+    <div class="hoff"><div class="lbl2">ほかの場所</div>${rest.filter(x => x.i.on).map(row).join("")}${rest.filter(x => !x.i.on).map(row).join("")}</div>
   </div>`;
 }
 

@@ -36,7 +36,6 @@ document.addEventListener("click", async ev => {
       if (v === "memo" && S.tab !== "memo") S.notesPrev = notesSeenAt();
       S.tab = v; S.noteEdit = null; S.rEdit = false; S.mEdit = false; render(); window.scrollTo(0, 0); break;
     }
-    case "wardrobeHave": S.wTab = "have"; openWardrobe(); break;
     case "roomOpen": openRoomShop(); break;
     case "albumOpen": openSheet(`<h3>📖 成長アルバム<button class="x" data-a="close">×</button></h3>${albumHtml()}`); break;
     case "letterHub": openSheet(`<h3>💌 おてがみ<button class="x" data-a="close">×</button></h3>${letterCardHtml()}`); break;
@@ -54,7 +53,6 @@ document.addEventListener("click", async ev => {
     case "uriInfo": openUriInfo(); break;
     case "uriName": openUriName(); break;
     case "wardrobe": openWardrobe(); break;
-    case "wTab": openWardrobe(el.dataset.v); break;
     case "wSlot": S.wSlot = el.dataset.v; openWardrobe(); break;
     case "uriBuy": uriBuy(id); break;
     case "rmSlot": S.rSlot = el.dataset.v; openRoomShop(); break;
@@ -90,12 +88,10 @@ document.addEventListener("click", async ev => {
     case "gachaOpen": if (dailyGate("gacha")) openGacha(); break;
     case "gachaTier": if (dailyGate("gacha")) { S.gTier = +el.dataset.v; openGacha(); } break;
     case "gachaFree": S.gTier = 1; openGacha(); gachaSpin(true); break;
-    case "dailyOpen": openDaily(); break;
     case "kiroku": openKiroku(); break;
     case "gZukan": openZukan(); break;
-    case "osewa": openOsewa(); break;
     case "feedGo": feedGo(); break;
-    case "wardrobeShop": S.wTab = "shop"; openWardrobe(); break;
+    case "wardrobeShop": openWardrobe(); break;
     case "moriFind": moriFind(); break;
     case "roomEdit": roomEdit(true); break;
     case "roomEditDone": roomEdit(false); break;

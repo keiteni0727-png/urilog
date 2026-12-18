@@ -152,10 +152,8 @@ function letterCardHtml(){
   </div>`;
 }
 
-function openWardrobe(tab){
-  if (tab) S.wTab = tab;
-  if (S.wTab === "room") return openRoomShop();
-  const t = S.wTab || "have", u = uriState(), w = uw(), bal = S.pet?.acorns || 0, vc = visitedCount(), mon = new Date().getMonth() + 1;
+function openWardrobe(){
+  const t = "shop", u = uriState(), w = uw(), bal = S.pet?.acorns || 0, vc = visitedCount(), mon = new Date().getMonth() + 1;
   const sl = S.wSlot || "all", inSl = it => sl === "all" || it.s === sl;
   const have = UITEMS.filter(owned).filter(inSl);
   const rank = it => it.v ? 2 : it.o ? 3 : it.g ? 4 : it.dx ? 1 : 0;
@@ -164,12 +162,11 @@ function openWardrobe(tab){
   const body = t === "have"
     ? (have.length ? have.map(it => cell(it, w[it.s] === it.id ? "つけてる ✓" : USLOTS[it.s], "uriWear", w[it.s] === it.id ? "on" : "")).join("") : `<p class="muted" style="grid-column:1/-1;text-align:center">まだ持ってないよ。おみせで買ってみよう</p>`)
     : (shop.length ? shop.map(it => it.v ? cell(it, `おでかけ${it.v}か所でもらえる（いま${vc}）`, "", "lock") : it.o || it.g ? cell(it, it.o ? "おつかいで見つかるかも" : `${GACHAS[it.g - 1].n}ガチャで出るよ`, "", "lock") : cell(it, `${AC}${it.p}${it.m ? " ・ 期間限定" : it.dx ? " ・ ごうか" : ""}`, "uriBuy", `${bal < it.p ? "poor" : ""} ${it.dx ? "dx" : ""}`)).join("") : `<p class="muted" style="grid-column:1/-1;text-align:center">ぜんぶ手に入れたよ！</p>`);
-  openSheetK("ward", `<h3>🎀 きせかえ<button class="x" data-a="close">×</button></h3>
+  openSheetK("ward", `<h3>🎀 きせかえやさん<button class="x" data-a="close">×</button></h3>
   <div class="wprev"><div class="uri s${u.st}">${uriSvg(u.st, "happy", w)}</div><div class="wbal">${AC} ${bal}こ<small>ふたりのおさいふ</small></div></div>
-  ${wardrobeSeg(t)}
   <div class="chips">${[["all", "すべて"], ...Object.entries(USLOTS)].map(([k, n]) => `<button class="chip ${sl === k ? "on" : ""}" data-a="wSlot" data-v="${k}">${n}</button>`).join("")}</div>
   <div class="wgrid">${body}</div>
-  <p class="muted" style="text-align:center;font-size:12px">${t === "have" ? "タップでつける・はずす（同じ場所のものは1つまで）" : `${AC}はどんぐり拾い・おつかいなどでたまるよ。おつかい・ガチャでしか手に入らないものも`}</p>`);
+  `);
 }
 /* ---------- うりぼーのおへや ---------- */
 // s:置き場所 p:どんぐり（0は最初から持っている）m:買える月 b:サムネイルの範囲（部品の座標）
@@ -418,9 +415,6 @@ function openRoomShop(){
   <div class="wgrid">${list.map(cell).join("")}</div>
   `);
 }
-function wardrobeSeg(t){
-  return `<div class="seg"><button class="${t === "have" ? "on" : ""}" data-a="wTab" data-v="have">もちもの ${UITEMS.filter(owned).length}</button><button class="${t === "shop" ? "on" : ""}" data-a="wTab" data-v="shop">おみせ</button></div>`;
-}
 async function roomBuy(id){
   const it = ritemOf(id), bal = S.pet?.acorns || 0; if (!it || rOwned(it)) return;
   if (bal < it.p) { toast(`どんぐりがあと${it.p - bal}こ足りないよ`); return; }
@@ -511,7 +505,7 @@ async function uriBuy(id){
   try {
     await setDoc(petRef(), { acorns: increment(-it.p), items: { [id]: true }, wear: { [it.s]: id } }, { merge: true });
     S.pet = { ...(S.pet || {}), acorns: bal - it.p, items: { ...(S.pet?.items || {}), [id]: true }, wear: { ...uw(), [it.s]: id } };
-    S.wTab = "have"; openWardrobe(); render();
+    openWardrobe(); render();
     toast(`${it.e} ${it.n}を手に入れた！`);
     setTimeout(() => { uriFx(["✨", it.e], 4); uriSay(`${it.n}、にあう？ぷぎ♪`); }, 100);
   } catch (e) { toast("買えませんでした（" + (e.code || e.message) + "）"); }
@@ -521,7 +515,7 @@ async function uriWear(id){
   const on = uw()[it.s] === id, w = { ...uw() };
   if (on) delete w[it.s]; else w[it.s] = id;
   S.pet = { ...(S.pet || {}), wear: w };
-  openWardrobe(); render();
+  if ($layer.querySelector('.sheet[data-k="ward"]')) openWardrobe(); render();
   try { await setDoc(petRef(), { wear: { [it.s]: on ? deleteField() : id } }, { merge: true }); }
   catch (e) { toast("保存できませんでした（" + (e.code || e.message) + "）"); }
 }

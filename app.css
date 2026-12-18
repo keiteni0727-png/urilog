@@ -761,14 +761,14 @@ body.inworld .wrap{max-width:none;padding:0}
 /* おうち・もりは画面ぴったり（上下にスクロールしない） */
 html.lock,html.lock body{overflow:hidden;overscroll-behavior:none;height:100%}
 html.lock .scene{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;width:100%;min-height:0}
-.wsub{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 52px);z-index:6;display:flex;gap:6px;flex-wrap:wrap;right:12px}
+.wname .wchip small{font-size:11px;color:var(--lav-d);font-weight:700}
 .wchip{border:0;background:rgba(255,255,255,.92);border-radius:99px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:700;color:#7a5c45;box-shadow:var(--shadow);cursor:pointer;display:flex;align-items:center;gap:6px}
 .wchip b{color:var(--pink-d)}
 .wchip.ok b{color:#4f9a7c}
 .wchip .bar{display:block;width:40px;height:7px;border-radius:99px;background:#eee;overflow:hidden}
 .wchip .bar i{display:block;height:100%;background:linear-gradient(90deg,#bfe5d4,#6fbb9c)}
 .mori{background:#cfe8bc;padding-top:0}
-.hiroba{background:#e9f3d8;overflow:visible}
+.hiroba{background:#e9f3d8;overflow:visible;padding-top:calc(env(safe-area-inset-top) + 64px)}
 .shop{background:#e6f2d6;padding-top:0;overflow:visible}
 /* 上の札 */
 .wtop{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:6;display:flex;align-items:center;gap:8px}
@@ -781,10 +781,9 @@ html.lock .scene{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;widt
 .wname span{font-size:11px;background:var(--lav-l);color:var(--lav-d);border-radius:99px;padding:2px 8px;white-space:nowrap;flex:none}
 /* まるいボタン */
 /* 下の大きいボタン */
-.wbig{position:absolute;left:0;right:0;bottom:calc(var(--navb) + 104px);z-index:5;display:flex;gap:10px;padding:0 14px}
-.wbig .big{flex:1;height:62px;border-radius:20px;background:linear-gradient(#fff3f6,#fde3ea);border:3px solid #fff;box-shadow:0 5px 0 #f0bccb,0 8px 18px rgba(226,128,156,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:var(--pink-d);cursor:pointer}
+.wbig{position:absolute;left:0;right:0;bottom:calc(var(--navb) + 104px);z-index:5;display:flex;justify-content:center;gap:10px;padding:0 14px}
+.wbig .big{flex:1;max-width:300px;height:56px;border-radius:99px;gap:8px;background:linear-gradient(#fff3f6,#fde3ea);border:3px solid #fff;box-shadow:0 5px 0 #f0bccb,0 8px 18px rgba(226,128,156,.18);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:var(--pink-d);cursor:pointer}
 .wbig .big span{font-size:22px;line-height:1.1}
-.wbig .big.wd{background:linear-gradient(#fffaf1,#f8ebd8);box-shadow:0 5px 0 #e4cdb9,0 8px 18px rgba(176,138,99,.15);color:#9a7452}
 /* おうちの部屋 */
 .room{position:relative;width:min(100%,460px);aspect-ratio:360/300;margin:0 auto}
 .room .isosvg{position:absolute;inset:0;width:100%;height:100%}
@@ -816,15 +815,12 @@ html.lock .mstage{height:100%}
 .mori .wbig{left:max(0px,calc(50% - 260px));right:max(0px,calc(50% - 260px));bottom:calc(var(--navb) + 104px)}
 .mori .found{right:max(0px,calc(50% - 260px));bottom:calc(var(--navb) + 196px)}
 /* ひろば */
-.htl{text-align:center;font-weight:700;color:#7a9a5f;margin:0 0 14px}
-.spot{margin:0 auto 24px;width:min(330px,90%);text-align:center}
-.rib{display:inline-block;position:relative;z-index:2;padding:4px 26px;font-weight:700;font-size:16px;color:#fff;border-radius:6px;margin-bottom:-14px}
-.pic{height:120px;border-radius:50% 50% 46% 46%/58% 58% 42% 42%;display:grid;place-items:center;font-size:64px;margin:0 14px;cursor:pointer}
-.sgo{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:-6px}
-.tag2{background:#fbf4ea;border:2.5px solid #e9d3b4;border-radius:8px;padding:2px 12px;font-weight:700;font-size:13px;box-shadow:0 2px 0 #b08a63}
-.gob{border:3px solid #fff;background:linear-gradient(#f6a3b6,#e98aa2);color:#fff;font-weight:700;font-size:17px;border-radius:99px;padding:7px 24px;box-shadow:0 4px 0 #d47089;cursor:pointer}
-.gob.hot{animation:mgl 1.6s ease-in-out infinite}
-.hoff{margin:4px 16px 0}
+.hday{margin:0 14px 6px}
+.hday .card{margin:0}
+.hoff{margin:8px 16px 0}
+.hrow.on{background:#fff;color:var(--text)}
+.hrow.on .e{filter:none;opacity:1}
+.hrow .go{color:var(--lav-d)}
 .hoff .lbl2{text-align:center;color:#8aa27a}
 .hrow{width:100%;display:flex;align-items:center;gap:10px;border:0;background:rgba(255,255,255,.6);border-radius:14px;padding:6px 12px 6px 6px;margin-bottom:6px;cursor:pointer;font:inherit;color:var(--muted);text-align:left}
 .hrow .e{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:20px;filter:grayscale(.7);opacity:.7}
@@ -868,7 +864,7 @@ button.drow{width:100%;border:0;border-top:1px dashed var(--line);background:non
 .gnav .dot{top:2px;right:12%}
 /* もようがえ中のおうち */
 .room.edit .isosvg{touch-action:none}
-.room.edit .uri{opacity:.35;pointer-events:none}
+.room.edit .uri{pointer-events:none}
 .room .furn{cursor:grab}
 .room .furn.sel{filter:drop-shadow(0 0 4px #f4a3b8) drop-shadow(0 0 2px #fff)}
 .etag{background:var(--pink-d);color:#fff;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700}

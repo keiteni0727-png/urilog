@@ -92,18 +92,18 @@ function viewMori(){
       ${moriFindLeft() ? `<button class="gift" data-a="moriFind" style="left:${gx}%;top:${gy}%">🎁</button>` : ""}
     </div>
     ${S.mEdit ? moriTray() : `${moriFindLeft() ? `<button class="found" data-a="moriFind"><span class="c">🔍</span>発見！</button>` : ""}
-    <div class="wbig"><button class="big" data-a="wardrobeHave"><span>🎀</span>きせかえ</button><button class="big wd" data-a="moriDeco"><span>🍄</span>もようがえ</button></div>`}
+    <div class="wbig"><button class="big" data-a="moriDeco"><span>🎀</span>きせかえ・もようがえ</button></div>`}
   </div>`;
 }
 /* 外のもようがえ：画面の下のトレイで、場所ごとに1つ（買う・置く・はずす） */
 function moriTray(){
-  const m = moriNow(), bal = S.pet?.acorns || 0, mon = new Date().getMonth() + 1, sl = S.mSlot && S.mSlot !== "all" ? S.mSlot : "back";
+  const m = moriNow(), bal = S.pet?.acorns || 0, mon = new Date().getMonth() + 1, sl = S.mSlot && S.mSlot !== "all" ? S.mSlot : "wear";
   const list = OITEMS.filter(it => it.s === sl && (oOwned(it) || !it.m || it.m.includes(mon))).sort((a, b) => oOwned(b) - oOwned(a));
   const cell = it => { const on = m[it.s] === it.id, own = oOwned(it);
     return `<button class="witem ritem ${on ? "on" : ""} ${!own && bal < it.p ? "poor" : ""}" data-a="${own ? "moriPut" : "moriBuy"}" data-id="${it.id}"><div class="rth"><svg viewBox="-90 -140 180 170">${oItemSvg(it.id)}</svg></div><b>${esc(it.n)}</b><small>${on ? "おいてる" : own ? "もってる" : `${AC}${it.p}${it.m ? " 期間限定" : ""}`}</small></button>`; };
   return `<div class="epanel">
-      <div class="ehd"><div class="chips">${Object.entries(MSLOTS).map(([k, n]) => `<button class="chip ${sl === k ? "on" : ""}" data-a="mSlot" data-v="${k}">${n}</button>`).join("")}</div><button class="btn sm" data-a="moriDecoDone">できた</button></div>
-      <div class="eaway">${list.map(cell).join("")}</div>
+      <div class="ehd"><div class="chips">${[["wear", "ふく"], ...Object.entries(MSLOTS)].map(([k, n]) => `<button class="chip ${sl === k ? "on" : ""}" data-a="mSlot" data-v="${k}">${n}</button>`).join("")}</div><button class="btn sm" data-a="moriDecoDone">できた</button></div>
+      <div class="eaway">${sl === "wear" ? wearCells() : list.map(cell).join("")}</div>
     </div>`;
 }
 async function moriPut(id){
