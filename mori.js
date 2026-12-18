@@ -92,7 +92,6 @@ function viewMori(){
       ${moriFindLeft() ? `<button class="gift" data-a="moriFind" style="left:${gx}%;top:${gy}%">🎁</button>` : ""}
     </div>
     ${S.mEdit ? moriTray() : `${moriFindLeft() ? `<button class="found" data-a="moriFind"><span class="c">🔍</span>発見！</button>` : ""}
-    <div class="wside r">${rbtn("📖", "きろく帳", `data-a="kiroku"`)}</div>
     <div class="wbig"><button class="big" data-a="wardrobeHave"><span>🎀</span>きせかえ</button><button class="big wd" data-a="moriDeco"><span>🍄</span>もようがえ</button></div>`}
   </div>`;
 }

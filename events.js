@@ -90,7 +90,6 @@ document.addEventListener("click", async ev => {
     case "gachaOpen": if (dailyGate("gacha")) openGacha(); break;
     case "gachaTier": if (dailyGate("gacha")) { S.gTier = +el.dataset.v; openGacha(); } break;
     case "gachaFree": S.gTier = 1; openGacha(); gachaSpin(true); break;
-    case "notices": openNotices(); break;
     case "dailyOpen": openDaily(); break;
     case "kiroku": openKiroku(); break;
     case "gZukan": openZukan(); break;

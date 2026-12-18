@@ -19,6 +19,7 @@ function renderMain(){
   if (S.tab === "futari") S.tab = "hiroba";
   const paired = isPaired(), world = isWorld();
   document.body.classList.toggle("inworld", world);
+  document.documentElement.classList.toggle("lock", S.tab === "uri" || S.tab === "mori");
   const title = "おでかけ";
   $app.innerHTML = world ? `<div id="view">${view()}</div>` : `
   <header class="top hd2">
@@ -148,23 +149,6 @@ function annivNext(){
 }
 const annivNextText = () => { const n = annivNext(); return n ? (n.left === 0 ? `きょうは${n.t}！` : `${n.t}まであと${n.left}日`) : "記念日を登録してね"; };
 /* きょう：おしらせ（1枚にまとめる） */
-function noticeHtml(){
-  const rows = [], pu = partnerUid(), row = (ic, bg, t, sub, act, right) => `<div class="nrow" ${act}><span class="ni" style="background:${bg}">${ic}</span><div class="t"><b>${t}</b><small>${sub}</small></div>${right || `<span class="go">›</span>`}</div>`;
-  const nIn = lettersIn().length;
-  if (nIn) rows.push(row("💌", "var(--pink-l)", `${esc(pName())}からおてがみ${nIn > 1 ? `（${nIn}通）` : ""}`, `${esc(uriName())}があずかってるよ`, "", `<button class="btn sm" data-a="letterGet">うけとる</button>`));
-  try { annivOn(today()).forEach(a => rows.push(row(esc(a.e), "var(--peach-l)", `きょうは${esc(a.t)}！`, esc(a.s || ""), `data-a="annivs"`))); } catch (e) {}
-  if (!S.needRules && S.tickets.length) {
-    tkGave().filter(t => t.status === "used").forEach(t => rows.push(row(esc(t.e || "🎟"), "var(--butter-l)", `「${esc(t.t)}」が使われたよ`, `${esc(pName())}のお願いをかなえてあげてね`, `data-a="tickets" data-v="gave"`)));
-    const fresh = tkGot().filter(t => t.status === "new" && (t.at || 0) > tkSeenAt());
-    if (fresh.length) rows.push(row("🎟", "var(--butter-l)", `${esc(pName())}からチケットが届いたよ`, esc(fresh.map(t => t.t).slice(0, 2).join("、")), `data-a="tickets" data-v="got"`));
-  }
-  const nn = notesNew();
-  if (nn.length) rows.push(row("💬", "var(--mint-l)", `${esc(nn.map(p => p.title).slice(0, 2).join("、"))}${nn.length > 2 ? ` ほか${nn.length - 2}件` : ""}にひとこと`, `${esc(pName())} ・ おもいで`, `data-a="tab" data-v="memo"`));
-  if (pu) { const w = QSETS.filter(x => qDone(x.id, pu) && !qDone(x.id, me())).length; if (w) rows.push(row("💯", "var(--lav-l)", `${esc(pName())}が相性テストに答えたよ`, `${w}つ ・ 答えると結果が見られる`, `data-a="quiz"`)); }
-  if (sqWaiting()) rows.push(row("🧩", "var(--mint-l)", `${esc(pName())}がじぶんクイズを作ったよ`, `${sqDoc(pu).q.length}問 ・ 何問わかるかな？`, `data-a="sqPlay"`));
-  if (!rows.length) return "";
-  return `<div class="card notice"><div class="nh">おしらせ <span class="badge">${rows.length}</span></div>${rows.join("")}</div>`;
-}
 /* きょう：次のデート・付き合って○日 */
 function statRowHtml(){
   const n = nextDate(), since = S.room?.since, t = today();

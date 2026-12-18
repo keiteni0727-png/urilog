@@ -473,14 +473,6 @@ header.hd2 .iconbtn{align-self:center}
 .segx small{font-size:11px;margin-left:2px}
 .bdot{position:absolute;top:5px;right:8px;width:8px;height:8px;border-radius:50%;background:#f0627f}
 .badge{display:inline-block;min-width:18px;height:18px;border-radius:9px;background:#f0627f;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;padding:0 5px;font-style:normal}
-.notice{padding:8px 14px}
-.notice .nh{font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
-.nrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px dashed var(--line);font-size:13.5px;cursor:pointer}
-.nrow:nth-child(2){border-top:0}
-.nrow .ni{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:18px;flex:none}
-.nrow .t{flex:1;min-width:0}.nrow .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nrow small{display:block;color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nrow .go{color:var(--lav-d)}
 /* きょうのお楽しみ（日替わり） */
 .daily{padding:12px 16px}
 .daily h2{margin-bottom:4px}
@@ -765,7 +757,16 @@ header.hd2 .iconbtn{align-self:center}
 body.inworld{background:#f6efe6}
 body.inworld .wrap{max-width:none;padding:0}
 .scene{position:relative;max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;overflow:hidden;padding:calc(env(safe-area-inset-top) + 64px) 0 calc(var(--navb) + 120px)}
-.ouchi{background:linear-gradient(#bfe6f6 0,#dff2f7 55%,#eaf6e6 100%);display:flex;flex-direction:column;justify-content:center;padding-bottom:calc(var(--navb) + 100px)}
+.ouchi{background:linear-gradient(#bfe6f6 0,#dff2f7 55%,#eaf6e6 100%);display:flex;flex-direction:column;justify-content:center;padding:calc(env(safe-area-inset-top) + 96px) 0 calc(var(--navb) + 176px)}
+/* おうち・もりは画面ぴったり（上下にスクロールしない） */
+html.lock,html.lock body{overflow:hidden;overscroll-behavior:none;height:100%}
+html.lock .scene{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;width:100%;min-height:0}
+.wsub{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 52px);z-index:6;display:flex;gap:6px;flex-wrap:wrap;right:12px}
+.wchip{border:0;background:rgba(255,255,255,.92);border-radius:99px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:700;color:#7a5c45;box-shadow:var(--shadow);cursor:pointer;display:flex;align-items:center;gap:6px}
+.wchip b{color:var(--pink-d)}
+.wchip.ok b{color:#4f9a7c}
+.wchip .bar{display:block;width:40px;height:7px;border-radius:99px;background:#eee;overflow:hidden}
+.wchip .bar i{display:block;height:100%;background:linear-gradient(90deg,#bfe5d4,#6fbb9c)}
 .mori{background:#cfe8bc;padding-top:0}
 .hiroba{background:#e9f3d8;overflow:visible}
 .shop{background:#e6f2d6;padding-top:0;overflow:visible}
@@ -773,33 +774,19 @@ body.inworld .wrap{max-width:none;padding:0}
 .wtop{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:6;display:flex;align-items:center;gap:8px}
 .wpill{display:flex;align-items:center;gap:6px;background:#fbf4ea;border:2.5px solid #e9d3b4;border-radius:10px;padding:3px 12px 3px 8px;font-size:16px;box-shadow:0 2px 0 #b08a63}
 .wpill .acn{width:16px;height:19px}
-.wmenu{width:44px;height:44px;border-radius:50%;background:#fbf4ea;border:2.5px solid #e9d3b4;box-shadow:0 3px 0 #b08a63;font-size:20px;font-weight:700;color:#7a5c45;cursor:pointer}
+.wmenu{width:40px;height:40px;border-radius:50%;background:#fbf4ea;border:2.5px solid #e9d3b4;box-shadow:0 3px 0 #b08a63;font-size:20px;font-weight:700;color:#7a5c45;cursor:pointer}
 .wname{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 12px);z-index:6;display:flex;align-items:center;gap:6px}
-.wname{max-width:calc(100% - 170px)}
+.wname{max-width:calc(100% - 210px)}
 .wname button{border:0;background:#fff;border-radius:99px;padding:4px 12px;font-weight:700;color:var(--pink-d);box-shadow:var(--shadow);cursor:pointer;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wname span{font-size:11px;background:var(--lav-l);color:var(--lav-d);border-radius:99px;padding:2px 8px;white-space:nowrap;flex:none}
 /* まるいボタン */
-.rbtn{border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;width:78px}
-.rbtn .c{width:58px;height:58px;border-radius:50%;background:#fff;border:3px solid #f1e3d6;box-shadow:0 4px 0 #e4cdb9;display:grid;place-items:center;font-size:26px;position:relative}
-.rbtn b{font-size:12.5px;color:#5d4650;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
-.rbtn small{font-size:11px;font-weight:700;background:#fff;border-radius:99px;padding:0 8px;color:var(--pink-d);border:2px solid var(--pink-l)}
-.rbtn small.ok{color:#4f9a7c;border-color:#bfe5d4}
-.rbtn small.bar{width:56px;height:10px;padding:0;overflow:hidden}
-.rbtn small.bar i{display:block;height:100%;background:linear-gradient(90deg,#bfe5d4,#6fbb9c)}
-.rbtn .dot,.gnav .dot{position:absolute;top:-2px;right:-2px;width:15px;height:15px;border-radius:50%;background:#f6a94a;border:2.5px solid #fff}
-.rbtn .cnt{position:absolute;top:-6px;right:-10px;background:var(--pink-d);color:#fff;font-size:11px;font-style:normal;font-weight:700;border-radius:99px;padding:0 7px;border:2px solid #fff;line-height:18px}
-.wlt{position:absolute;left:6px;top:calc(env(safe-area-inset-top) + 56px);z-index:5}
-.wside{position:absolute;bottom:calc(var(--navb) + 204px);z-index:5;display:flex;flex-direction:column;gap:6px}
-.wside.l{left:4px}.wside.r{right:4px}
-.wrow{display:flex;justify-content:center;gap:18px;margin:12px 0 4px;position:relative;z-index:5}
-.ouchi .wbig{position:static;margin-top:14px}
 /* 下の大きいボタン */
-.wbig{position:absolute;left:0;right:0;bottom:calc(var(--navb) + 116px);z-index:5;display:flex;gap:10px;padding:0 14px}
-.wbig .big{flex:1;height:78px;border-radius:22px;background:linear-gradient(#fff3f6,#fde3ea);border:3px solid #fff;box-shadow:0 5px 0 #f0bccb,0 8px 18px rgba(226,128,156,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:var(--pink-d);cursor:pointer}
-.wbig .big span{font-size:28px;line-height:1.1}
+.wbig{position:absolute;left:0;right:0;bottom:calc(var(--navb) + 104px);z-index:5;display:flex;gap:10px;padding:0 14px}
+.wbig .big{flex:1;height:62px;border-radius:20px;background:linear-gradient(#fff3f6,#fde3ea);border:3px solid #fff;box-shadow:0 5px 0 #f0bccb,0 8px 18px rgba(226,128,156,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:var(--pink-d);cursor:pointer}
+.wbig .big span{font-size:22px;line-height:1.1}
 .wbig .big.wd{background:linear-gradient(#fffaf1,#f8ebd8);box-shadow:0 5px 0 #e4cdb9,0 8px 18px rgba(176,138,99,.15);color:#9a7452}
 /* おうちの部屋 */
-.room{position:relative;width:min(100%,400px);aspect-ratio:360/300;margin:0 auto}
+.room{position:relative;width:min(100%,460px);aspect-ratio:360/300;margin:0 auto}
 .room .isosvg{position:absolute;inset:0;width:100%;height:100%}
 .room .uri{position:absolute;width:30%;height:auto;aspect-ratio:1;z-index:2}
 .room .ububble{top:6%;z-index:3}
@@ -811,6 +798,8 @@ body.inworld .wrap{max-width:none;padding:0}
 .wfed span.ok{color:#4f9a7c}
 /* もり */
 .mstage{position:relative;height:760px}
+html.lock .mori{padding:0}
+html.lock .mstage{height:100%}
 .mstage .morisvg{position:absolute;inset:0;width:100%;height:100%}
 .mwalk{position:absolute;left:28%;top:340px;width:110px;z-index:2;animation:mwk 16s ease-in-out infinite}
 .mwalk .uri{width:110px;height:110px}
@@ -824,8 +813,7 @@ body.inworld .wrap{max-width:none;padding:0}
 /* もりは画面より長いので、ボタンは画面の下に固定する */
 .mori .wbig,.mori .wside,.mori .found,.mori .epanel{position:fixed}
 .mori .epanel{left:max(10px,calc(50% - 250px));right:max(10px,calc(50% - 250px))}
-.mori .wbig{left:max(0px,calc(50% - 260px));right:max(0px,calc(50% - 260px));padding-right:96px;bottom:calc(var(--navb) + 100px)}
-.mori .wside{right:max(4px,calc(50% - 256px));bottom:calc(var(--navb) + 104px)}
+.mori .wbig{left:max(0px,calc(50% - 260px));right:max(0px,calc(50% - 260px));bottom:calc(var(--navb) + 104px)}
 .mori .found{right:max(0px,calc(50% - 260px));bottom:calc(var(--navb) + 196px)}
 /* ひろば */
 .htl{text-align:center;font-weight:700;color:#7a9a5f;margin:0 0 14px}

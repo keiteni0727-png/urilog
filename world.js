@@ -9,9 +9,9 @@ const isWorld = () => WORLD_TABS.includes(S.tab);
 
 /* ---------- 下のメニュー（くさはら） ---------- */
 function navHtml(){
-  const od = S.tab === "memo" ? 0 : notesNew().length, fb = S.needRules ? 0 : futariBadge(), nb = noticeCount();
+  const od = S.tab === "memo" ? 0 : notesNew().length, fb = S.needRules ? 0 : futariBadge();
   const tabs = [
-    ["uri", "🏠", "おうち", nb || !uriState().fedMe, S.tab === "uri"],
+    ["uri", "🏠", "おうち", !S.needRules && S.pet && !uriState().fedMe, S.tab === "uri"],
     ["mori", "🌳", "もり", 0, S.tab === "mori"],
     ["hiroba", "🪧", "ひろば", fb, S.tab === "hiroba"],
     ["od", "📍", "おでかけ", od, isOd()],
@@ -20,8 +20,7 @@ function navHtml(){
   return `<nav class="gnav"><div class="in">${tabs.map(([id, e, n, b, on]) => `<button class="${on ? "on" : ""}" data-a="tab" data-v="${id}"><span class="ic">${e}</span><b>${n}</b>${b ? `<i class="dot"></i>` : ""}</button>`).join("")}</div></nav>`;
 }
 /* 上の札（どんぐり・設定） */
-const wTop = () => `<div class="wtop"><div class="wpill">${AC}<b>${S.pet?.acorns || 0}</b></div><button class="wmenu" data-a="settings" aria-label="設定">⚙︎</button></div>`;
-const rbtn = (ic, n, act, extra) => `<button class="rbtn" ${act}><span class="c">${ic}${extra || ""}</span><b>${n}</b></button>`;
+const wTop = () => `<div class="wtop"><div class="wpill">${AC}<b>${S.pet?.acorns || 0}</b></div><button class="wmenu" data-a="kiroku" aria-label="きろく帳">📖</button><button class="wmenu" data-a="settings" aria-label="設定">⚙︎</button></div>`;
 
 /* ---------- おうち：ななめ上から見た部屋 ---------- */
 const ISO = { T: [180, 120], R: [345, 205], B: [180, 290], L: [15, 205], up: 120 };
@@ -144,28 +143,25 @@ function uriWant(){
   if (dOn("snack") && !snkToday(me())) return { e: "🍰", a: "snackOpen" };
   return null;
 }
-function noticeCount(){ try { return (noticeHtml().match(/class="nrow"/g) || []).length; } catch (e) { return 0; } }
 function viewOuchi(){
   if (S.needRules) return `<div class="card"><p class="muted">うりぼーを使うには、Firebaseのルール更新が必要です</p></div>`;
   uriSouvCheck(); uriCoopFx();
-  const u = uriState(), want = uriWant(), nb = noticeCount(), pu = partnerUid();
+  const u = uriState(), want = uriWant();
   const pct = u.next ? Math.min(100, Math.round((u.xp - u.cur) / (u.next - u.cur) * 100)) : 100;
   const pk = dailyPicks(), dn = pk.filter(id => dailyOf(id).done(me())).length;
-  const say = S.uriSay || (u.mood === "sleep" ? "すやすや…" : uriSpecial() ? uriSeason().line : u.mood === "sad" ? "さみしかったぷぎ…" : "");
+  let an = null; try { an = annivOn(today())[0]; } catch (e) {}
+  const say = S.uriSay || (u.mood === "sleep" ? "すやすや…" : an ? `きょうは${an.t}だね💕` : uriSpecial() ? uriSeason().line : u.mood === "sad" ? "さみしかったぷぎ…" : "");
   if (S.rEdit) return viewRoomEdit(u);
   return `<div class="scene ouchi">${wTop()}
-    <div class="wname"><button data-a="uriName">${esc(uriName())} ✎</button><span>${esc(ust()[u.st][1])}</span></div>
-    ${nb ? `<div class="wlt">${rbtn("📣", "おしらせ", `data-a="notices"`, `<i class="cnt">${nb}</i>`)}</div>` : ""}
+    <div class="wname"><button data-a="uriName">${esc(uriName())} ✎</button></div>
+    <div class="wsub">
+      <button class="wchip" data-a="albumOpen">🏅 ${esc(ust()[u.st][1])}<i class="bar"><i style="width:${pct}%"></i></i></button>
+      <button class="wchip ${dn >= DAILY_N ? "ok" : ""}" data-a="dailyOpen">📋 きょうのお楽しみ <b>${dn >= DAILY_N ? "✓" : `${dn}/${DAILY_N}`}</b></button>
+    </div>
     <div class="room" id="ustage">${isoRoomSvg()}
       <div class="uri s${u.st} ${u.mood === "sleep" ? "sleep" : "idle"}" id="uri" data-a="uriTap" style="${uriSpot()}">${uriSvg(u.st, u.mood, uw())}</div>
       <div class="ububble" id="ububble" ${say ? "" : "hidden"}>${esc(say)}</div>
       ${want ? `<button class="uwant" data-a="${want.a}">${want.e}</button>` : ""}
-    </div>
-    ${pu ? `<div class="wfed">${[me(), pu].map(id => { const ok = S.pet?.feeds?.[id]?.last === today(); const nm = nameOf(id); return `<span class="${ok ? "ok" : ""}">🍠 ${esc(nm.length > 6 ? nm.slice(0, 6) + "…" : nm)} ${ok ? "あげた" : "まだ"}</span>`; }).join("")}${coopNow().streak ? `<span>🤝 れんぞく${coopNow().streak}日</span>` : ""}</div>` : ""}
-    <div class="wrow">
-      <button class="rbtn" data-a="albumOpen"><span class="c">🏅</span><b>ランク ${u.st + 1}</b><small class="bar"><i style="width:${pct}%"></i></small></button>
-      <button class="rbtn" data-a="dailyOpen"><span class="c">📋</span><b>お楽しみ</b><small class="${dn >= DAILY_N ? "ok" : ""}">${dn >= DAILY_N ? "✓ できた" : `${dn} / ${DAILY_N}`}</small></button>
-      ${rbtn("📖", "きろく帳", `data-a="kiroku"`)}
     </div>
     <div class="wbig"><button class="big" data-a="osewa"><span>🍠</span>おせわ</button><button class="big" data-a="wardrobeHave"><span>🎀</span>きせかえ</button><button class="big wd" data-a="roomEdit"><span>🛏️</span>もようがえ</button></div>
   </div>`;
@@ -192,7 +188,9 @@ function viewRoomEdit(u){
 function openOsewa(){
   const u = uriState();
   const row = (e, n, sub, ok, act, off) => `<button class="drow ${ok ? "ok" : ""} ${off ? "off" : ""}" ${act}><span class="de">${e}</span><div class="t"><b>${n}</b><small>${sub}</small></div>${ok ? `<span class="dck">✓</span>` : off ? `<span class="offp">おやすみ</span>` : `<span class="go">›</span>`}</button>`;
+  const pu = partnerUid(), fed = id => S.pet?.feeds?.[id]?.last === today();
   openSheetK("osewa", `<h3>🍠 おせわ<button class="x" data-a="close">×</button></h3>
+    ${pu ? `<div class="wfed">${[me(), pu].map(id => { const nm = nameOf(id); return `<span class="${fed(id) ? "ok" : ""}">🍠 ${esc(nm.length > 6 ? nm.slice(0, 6) + "…" : nm)} ${fed(id) ? "あげた" : "まだ"}</span>`; }).join("")}${coopNow().streak ? `<span>🤝 れんぞく${coopNow().streak}日</span>` : ""}</div>` : ""}
     <div class="card daily" style="box-shadow:none;padding:0 4px">
     ${row("🍠", "ごはん", u.fedMe ? "きょうはあげたよ" : "まいにち ・ せいちょう+3", u.fedMe, u.fedMe ? "" : `data-a="feedGo"`)}
     ${row("🍰", "おやつ", dOn("snack") ? (snkToday(me()) ? "きょうはあげたよ" : "きょうのお楽しみ") : `次は ${dailyNext("snack")}`, !!snkToday(me()), `data-a="snackOpen"`, !dOn("snack") && !snkToday(me()))}
@@ -202,7 +200,6 @@ function openOsewa(){
 /* ごはん：シートを閉じて、部屋でごはんの演出 */
 function feedGo(){ closeSheet(); S.tab = "uri"; render(); const b = document.createElement("button"); setTimeout(() => uriFeed(b), 60); }
 function openDaily(){ openSheetK("daily", `<h3>📋 きょうのお楽しみ<button class="x" data-a="close">×</button></h3>${dailyHtml(true)}`); }
-function openNotices(){ openSheetK("notice", `<h3>📣 おしらせ<button class="x" data-a="close">×</button></h3>${noticeHtml() || `<p class="muted">おしらせはないよ</p>`}`); }
 /* きろく帳：アルバム・えはがき・ガチャ・おてがみ・今日の質問 */
 function openKiroku(){
   const row = (e, n, sub, act) => `<button class="drow" ${act}><span class="de">${e}</span><div class="t"><b>${n}</b><small>${sub}</small></div><span class="go">›</span></button>`;
